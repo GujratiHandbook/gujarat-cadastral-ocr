@@ -113,3 +113,11 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - NIM benchmark: scripts/nim_model_benchmark.py running (21 chat models x 3 turns, 20 RPM paced, results -> benchmarks/nim_benchmark_results.json).
 - Catalog has 33 models: 21 chat-capable, 12 non-chat (embed/guard/detector/decider). Vision candidates: nemotron-3.5-super-vl-120b-a12b, cosmos-reason2-8b, qwen4-35b-a3b.
 - User reports NIM page says qwen4-35b-a3b IS vision-capable; our image test hit 503 'content safety screening is temporarily unavailable' (NIM-side outage, not a refusal).
+
+## 2026-12-29 00:50 IST - Multi-level Kaggle root cause audit
+- LEVEL 1 (queue): QUEUED is normal. First push 23:24 -> GPU allocated 00:25 IST (61 min wait) -> ran 46s -> failed on cell 2 assertion. Re-push 00:38 -> new queue position. Each push resets queue position.
+- LEVEL 2 (GPU proof): nvidia-smi in first-run log shows 2x Tesla T4 15360MiB, CUDA 13.0, Python 3.13. Account verified, GPU quota fine (~1 min used of 30h/wk).
+- LEVEL 3 (dataset): 64 records in talati_train_samples.jsonl, 0 missing images. Kaggle auto-extracted the dataset (no zip) - cell 2 fixed to accept extracted OR zip.
+- LEVEL 4 (training params / TRL 1.20 landmines found by reading log): (a) datasets pin <4.0.0 installed 3.6.0 but trl 1.20.0 requires datasets>=4.7.0; (b) torchao 0.10.0 but unsloth-zoo 2026.12.14 requires torchao>=0.13.0; (c) SFTTrainer(tokenizer=) -> processing_class= in TRL 1.20; (d) SFTConfig(max_seq_length=) -> max_length= in TRL 1.20; (e) added report_to=none.
+- ACTION: cell 1 + cell 3 patched and verified; kernel re-pushed 00:50 IST -> QUEUED. Wait ~1h for T4 slot.
+- NIM benchmark running: 11/21 done; most models 404 'Function not found for account' (not enabled on free tier) or timeout; 2 OK so far (nemotron-3-nano-omni-30b, nemotron-3.5-lightning-30b).
