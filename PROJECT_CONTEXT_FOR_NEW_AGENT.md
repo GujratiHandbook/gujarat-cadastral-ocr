@@ -23,7 +23,8 @@
 
 | Color | Step | Status |
 |---|---|---|
-| 🔵 **Step 1** | `pc_colab_bridge.py` — zero drag-drop PC ↔ Colab file bridge | **COMPLETED (tested in lab)** |
+| 🔵 **Step 1** | `pc_colab_bridge.py` — zero drag-drop PC ↔ Colab file bridge | **COMPLETED** |
+| 🟢 **Graphify** | MCP Code Graph Integration (5 key tools: query, impact, callers, trace, memory) | **BOUND & READY (536 nodes indexed)** |
 | 🟣 **Step 2** | Color-Deconv (48 color scans) + Sauvola + Line-Removal (97 B&W PNGs) test | planned |
 | 🟠 **Step 3** | 3-Tier Unlabeled Crops + DINOv2/Gabor clustering + SQLite/FAISS + Algomatrix v2 log-odds fusion | planned |
 | 🟢 **Step 4** | Clean Round-3 → Round-4 training (+ Excel Review → Round-5 refinement loop) | R1/R2 clean DONE; R3 ready-not-run; R4 samples exported |
