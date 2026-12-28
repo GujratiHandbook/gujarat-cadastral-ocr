@@ -593,5 +593,17 @@
       "has_pdf": true,
       "notes": ""
     }
+  },
+  "training": {
+    "kaggle_kernel": "humanbeingind/talati-4-bit-gujarati-lora-t4",
+    "status": "COMPLETE",
+    "completed_ist": "2026-12-29 01:48",
+    "steps": 180,
+    "final_loss": 0.186,
+    "lora_dir": "colab_talati_lora_clean/kaggle_output/talati_qwen25vl_4bit_lora",
+    "base_model": "unsloth/Qwen2.5-VL-7B-Instruct-bnb-4bit",
+    "lora_rank": 16,
+    "lora_alpha": 16,
+    "next": "run LoRA inference on Kaggle T4 on Varsai crops"
   }
 }

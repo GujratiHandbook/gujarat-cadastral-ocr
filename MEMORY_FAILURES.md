@@ -148,3 +148,13 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - FACT: 10 model shifts (Gemini/Flash-Lite/Qwen/DeepSeek) in one chat, 459 turns, 449 tool calls, 23 commits, 24 failure entries, 0 re-explanations after memory stack install.
 - PROOF: benchmarks/BENCHMARK_ORCHESTRATION_16H.md (transcript stats + git log).
 - ACTION: Added .agents/skills/code-preflight/SKILL.md for Qwen (10-point pre-flight checklist: read log, verify layout, check versions, check API renames, no json.dumps on SDK objects, verify patch, PS 5.1 rules, 2-failure rule, explicit git staging).
+
+## 2026-12-29 02:35 IST - Kaggle kernels_output 429 rate limit on huge output (guj_char_ds clone)
+- FACT: Kernel output had 6,843 files because cell 1 cloned guj_char_ds (incl. .git) into /kaggle/working. kernels_output() pages 500 files/call; plain pull hung downloading 170MB+ of guj_char_ds, and paged pull hit HTTP 429 Too Many Requests on ListKernelSessionOutput.
+- PROOF: task-1417 cancelled (only guj_char_ds downloaded); task-1464 failed HTTPError 429 at kaggle_api_extended.py:7949 after 2m53s; listing showed 13 pages x 500 + page 14 x 343 files, 22 talati hits.
+- ACTION: Use scripts/kaggle_pull_talati.py (pages with 429 backoff, filters 'talati' in filename, checkpoint resume). Never clone datasets into /kaggle/working in future kernels. guj_char_ds deleted from local kaggle_output.
+
+## 2026-12-29 02:35 IST - Kaggle T4 LoRA training COMPLETE + verified
+- FACT: Kernel humanbeingind/talati-4-bit-gujarati-lora-t4 finished COMPLETE (lastRunTime 2026-12-28T20:18:48Z = 01:48 IST). 180 steps (1456 examples, batch 1 x grad_accum 4, epoch 0.49, ~13.3 min GPU). Loss 8.89 (step 10) -> 0.186 (step 180), stable ~0.15-0.30 after step 40.
+- PROOF: kaggle_output/talati_qwen25vl_4bit_lora/adapter_model.safetensors = 206,188,832 B, 712 tensors, rank 16 alpha 16, base unsloth/Qwen2.5-VL-7B-Instruct-bnb-4bit; trainer_state.json 18 log entries; zip CRC test OK (20 entries); log shows SAVED YEAR-WISE TALATI 4-BIT LORA! + PACKAGED talati_lora_and_outputs.zip.
+- ACTION: LoRA weights are local at colab_talati_lora_clean/kaggle_output/talati_qwen25vl_4bit_lora (and zip 540MB). Next: run inference with LoRA on Kaggle T4 (local PC has no GPU) on Varsai crops.

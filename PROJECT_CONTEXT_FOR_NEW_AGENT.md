@@ -154,3 +154,9 @@ Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalva
 - WORKSPACE layer: .agents/rules/project-rules.md (always-on constraints), .agents/skills/memory-sync/SKILL.md (load/commit/log-failure/privacy procedure), MEMORY_FAILURES.md (17 dead ends with FACT/PROOF/ACTION).
 - TOOL: scripts/memory_audit.py - checks layers exist, 24KB rule cap, JSON validity, git privacy leaks, proof coverage. Ran it: RESULT HEALTHY.
 - Kaggle training still QUEUED.
+
+## 2026-12-29 02:35 IST - Kaggle T4 LoRA COMPLETE + pulled
+- DONE: Kernel humanbeingind/talati-4-bit-gujarati-lora-t4 COMPLETE at 01:48 IST. 180 steps, loss 8.89 -> 0.186. LoRA pulled to colab_talati_lora_clean/kaggle_output/talati_qwen25vl_4bit_lora/ (adapter_model.safetensors 206MB, 712 tensors, r=16, alpha=16, base unsloth/Qwen2.5-VL-7B-Instruct-bnb-4bit) + talati_lora_and_outputs.zip (540MB, CRC OK) + new log (39KB).
+- FIX: scripts/kaggle_pull_talati.py (429 backoff + 'talati' filter + checkpoint) because kernel output had 6,843 files from guj_char_ds clone (deleted locally).
+- STATE: VERIFIED (files + safetensors header + trainer_state + zip CRC).
+- NEXT: run LoRA inference on Kaggle T4 (local PC has no GPU) on Varsai crops; compare vs baseline.
