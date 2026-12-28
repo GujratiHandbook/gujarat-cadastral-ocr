@@ -71,22 +71,35 @@ def build_notebook() -> str:
             "execution_count": None,
             "outputs": [],
             "source": [
-                "# Cell 2: load training pack from attached Kaggle dataset (no upload, no Colab files API)\n",
-                "import os, json, glob, random, zipfile\n",
+                "# Cell 2: load training pack from attached Kaggle dataset (extracted files OR zip)\n",
+                "import os, json, glob, random, zipfile, shutil\n",
                 "\n",
                 "INPUT_ROOT = '/kaggle/input'\n",
+                "jsonl_path = None\n",
                 "pack_zip = None\n",
                 "for root, _, files in os.walk(INPUT_ROOT):\n",
                 "    for fn in files:\n",
+                "        if fn == 'talati_train_samples.jsonl':\n",
+                "            jsonl_path = os.path.join(root, fn)\n",
                 "        if fn.endswith('.zip'):\n",
                 "            pack_zip = os.path.join(root, fn)\n",
-                "            break\n",
-                "    if pack_zip:\n",
-                "        break\n",
-                "assert pack_zip, 'training pack zip not found in /kaggle/input'\n",
-                "print('Found pack:', pack_zip)\n",
-                "with zipfile.ZipFile(pack_zip) as z:\n",
-                "    z.extractall('.')\n",
+                "if jsonl_path:\n",
+                "    src_dir = os.path.dirname(jsonl_path)\n",
+                "    print('Found extracted pack at:', src_dir)\n",
+                "    for item in os.listdir(src_dir):\n",
+                "        s = os.path.join(src_dir, item)\n",
+                "        d = os.path.join('.', item)\n",
+                "        if os.path.isdir(s):\n",
+                "            if not os.path.exists(d):\n",
+                "                shutil.copytree(s, d)\n",
+                "        elif not os.path.exists(d):\n",
+                "            shutil.copy2(s, d)\n",
+                "elif pack_zip:\n",
+                "    print('Found zip pack:', pack_zip)\n",
+                "    with zipfile.ZipFile(pack_zip) as z:\n",
+                "        z.extractall('.')\n",
+                "else:\n",
+                "    raise AssertionError('training pack not found in /kaggle/input')\n",
                 "\n",
                 "!git clone --depth 1 https://github.com/MKPTechnicals/Gujarati-Handwritten-Characters-Dataset.git guj_char_ds || true\n",
                 "\n",
@@ -259,7 +272,7 @@ def status(api, username):
     slug = f"{username}/{KERNEL_SLUG}"
     try:
         st = api.kernels_status(slug)
-        print(json.dumps(st, indent=2)[:800])
+        print(str(st)[:800])
         return st
     except Exception as e:
         print("[status]", type(e).__name__, str(e)[:200])
@@ -272,7 +285,7 @@ def poll(api, username, timeout_min=300, interval_s=120):
     while time.time() - t0 < timeout_min * 60:
         try:
             st = api.kernels_status(slug)
-            s = json.dumps(st)
+            s = str(st)
             print(f"[{int(time.time()-t0)}s] {s[:160]}", flush=True)
             low = s.lower()
             if '"status": "complete"' in low or "complete" in low and "error" not in low:

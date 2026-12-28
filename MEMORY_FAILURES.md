@@ -105,3 +105,11 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - FACT: User will visit build.nvidia.com to look for a Qwen VL (vision) model on the free tier before we wire any fallback. Gemini-only vision subagent wiring is DEFERRED - to be done only if the NIM exploration fails to find a better option.
 - PROOF: User instruction 2026-12-29 00:15 IST.
 - ACTION: When user returns with a model id, re-run scripts/nim_vision_probe.py with that id, then (if it works) add it to custom_models.json and define a vision subagent pinned to it, with the fidelity gate (3-5 ground-truth crops) before trusting it for new OCR. Do NOT wire Gemini vision subagent until NIM option is exhausted.
+
+## 2026-12-29 00:40 IST - Kaggle first run ERROR + fix + NIM benchmark started
+- FACT: First Kaggle run ended ERROR: 'training pack zip not found in /kaggle/input'. Cause: Kaggle auto-extracted the dataset (talati_train_samples.jsonl + train_images/ directly in /kaggle/input), no zip file.
+- PROOF: Kernel log talati-4-bit-gujarati-lora-t4.log cell 2 AssertionError; dataset_list_files showed 20 extracted files.
+- ACTION: Notebook cell 2 patched to accept extracted pack OR zip. Kernel re-pushed -> QUEUED again at 00:38 IST.
+- NIM benchmark: scripts/nim_model_benchmark.py running (21 chat models x 3 turns, 20 RPM paced, results -> benchmarks/nim_benchmark_results.json).
+- Catalog has 33 models: 21 chat-capable, 12 non-chat (embed/guard/detector/decider). Vision candidates: nemotron-3.5-super-vl-120b-a12b, cosmos-reason2-8b, qwen4-35b-a3b.
+- User reports NIM page says qwen4-35b-a3b IS vision-capable; our image test hit 503 'content safety screening is temporarily unavailable' (NIM-side outage, not a refusal).
