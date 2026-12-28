@@ -126,3 +126,9 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - FACT: User asked to stop the NIM model benchmark at 15/21 models. Partial results saved in benchmarks/nim_benchmark_results.json.
 - PROOF: task-1231 cancelled.
 - ACTION: Do not resume benchmark unless user asks. Working NIM models found: nemotron-3.5-super-vl-120b-a12b, nemotron-3.5-lightning-30b-a3b, nemotron-3-nano-omni-30b-a3b-reasoning, poolside/laguna-xs-2.1.
+
+## 2026-12-29 01:05 IST - BUG FOUND+FIXED: qwen4-35b-a3b missing supportsVision flag in Antigravity config
+- FACT: Antigravity app schema (app.asar) uses boolean field 'supportsVision' in custom_models.json. The qwen4-35b-a3b entry had no supportsVision field -> app auto-detected it as text-only, stripped images, so the model answered 'I am a text model'. NIM website says qwen4-35b-a3b IS multimodal (vision+text).
+- PROOF: app.asar contains 'supportsVision' 19 times (schema field 'Supports vision' with Auto detect/Supported/Unsupported); custom_models.json before fix: supportsVision=None for qwen entry.
+- FIX: added supportsVision=true to models/nvidia/qwen/qwen4-35b-a3b in C:\\Users\\LAPTOP HUB\\.gemini\\antigravity\\custom_models.json (backup: custom_models.json.bak-20261229). App restart needed to reload config.
+- NOTE: Direct NIM API image call to qwen4-35b-a3b still returns HTTP 503 'content safety screening is temporarily unavailable' (NIM-side outage). Config bug is fixed; API-side vision test pending NIM recovery.
