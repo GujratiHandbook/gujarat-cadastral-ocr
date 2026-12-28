@@ -1,0 +1,124 @@
+# PROJECT_CONTEXT_FOR_NEW_AGENT.md
+> **Purpose:** Single handoff file for ANY new agent/model (e.g. Gemini 3.5 Flash) taking over this project from the old master worker "Gemini Helium". Read this FIRST, then `MEMORY_STATE.json`, then act.
+> **Created:** 2026-12-28 | **Author:** successor agent (read-only survey + this file)
+> **Project root:** `C:\Users\LAPTOP HUB\.gemini\antigravity\scratch\ujalvav-savani`
+
+---
+
+## 1. Mission (Phase-1 + Phase-2)
+
+**Project:** Standalone local Gujarati land-revenue OCR & forensic ledger for **Ujalvav–Savani village** (Bhikha Ramji Savani family land records).
+
+- **Phase-1:** 48 original pages → verified JSON → museum-grade HarfBuzz vector PDFs (Gujarati script, zero drift). Plus 97 AnyROR Form-6 talati archive PNGs (1971–1975) cross-referenced by ENO ↔ survey numbers.
+- **Phase-2 (Forensic Map Engine):** Prove the **core anomaly** — Bhikha Ramji Savani ke 2 land parcels:
+  1. **100-paiki lineage parcel** (linked by family lineage/varasai)
+  2. **61 & 62 series parcel** (contiguous, same physical location)
+  - **Anomaly:** in-ground real kabja/cultivation matches ORIGINAL legal title area, but 7/12 register values DROPPED after the **2016 promulgation**. Phase-2 must find & pinpoint this anomaly.
+  - **Inputs:** new 7/12 village-boundary PDF (all land blocks), old 7/12 map (pre-promulgation 100-series/61/62 block positions), real-kabja satellite custom maps (.jpeg with area details), varsai/family lineage tree, Excel reasoning notes.
+  - **Engine needs:** map rendering, overlay rendering, map matching/registration, polygon area vs legal-title discrepancy report. (Full detail in `MEMORY_STATE.json` → `phase2_forensic_vision`.)
+
+---
+
+## 2. Color-Coded Roadmap (PERMANENT legend — preserve in every future plan)
+
+| Color | Step | Status |
+|---|---|---|
+| 🔵 **Step 1** | `pc_colab_bridge.py` — zero drag-drop PC ↔ Colab file bridge | **NEXT — not built yet** |
+| 🟣 **Step 2** | Color-Deconv (48 color scans) + Sauvola + Line-Removal (97 B&W PNGs) test | planned |
+| 🟠 **Step 3** | 3-Tier Unlabeled Crops + DINOv2/Gabor clustering + SQLite/FAISS + Algomatrix v2 log-odds fusion | planned |
+| 🟢 **Step 4** | Clean Round-3 → Round-4 training (+ Excel Review → Round-5 refinement loop) | R1/R2 clean DONE; R3 ready-not-run; R4 samples exported |
+| 🔴 **Gate** | `eval_lora_cer_benchmark.py` — CER / WER / Digit% (+ Base-40 check) | baseline exists; must beat Round-4 to lock |
+| 🟡 **Final** | Page #4 human lock → Page #5+ PDFs → Phase-2 Forensic Map Engine + Legal Lineage | vision saved |
+
+---
+
+## 3. Current State (as of 2026-12-28, from MEMORY_STATE.json disk-sync 2026-12-27 19:40)
+
+- **48 docs total**: `IMPORTED_V114: 44`, `VERIFIED_DIRECT: 3`, `REBUILT_AWAITING_HUMAN_LOCK: 1` (Page #4 = `1971_61p3_p2`). `with_json: 48`, `with_pdf: 38`.
+- **Human-locked docs (NEVER overwrite):** `1981 Canal p1`, `IMG_4991`, `IMG_4992`, `IMG_5003`.
+- **Talati archive:** `talati_archive\1971_1975\ujalvav\` — **97 PNGs** (95 unique + 2 `_dup1.png`), named `nondh_<ENO>_S<linked_surveys>.png`, with `eno_survey_crossref.json` + `rename_map.json`.
+- **Training status:**
+  - Clean Round-1/2 LoRA trained on Colab T4 (Unsloth 4-bit): 1,856 samples, 200 steps, loss 0.0756, saved to Drive as `talati_qwen25vl_4bit_lora_clean`.
+  - Live benchmark of R1/R2: unseen Digit Acc avg ~19% (0–33.3%) → proved Round-3/4 needed.
+  - Round-3 pack ready (`colab_talati_round3\`, 72 samples, zip 3.59 MB) — **status: ready_not_run**. NOTE: R3 pack still contains 22 green answer-banner images → must strip banners before R3 run (same fix as clean pack).
+  - Round-4: `colab_talati_round4\verified_excel_lora_samples.jsonl` (22 locked rows exported) + `export_summary.json`.
+- **Benchmark baseline:** `benchmarks\clean_r12_benchmark.json` (8 anchors, 87 gold digits), also `latest_benchmark.json`, `round3_4_benchmark.json`.
+- **Reviewer experiment ABANDONED & restored:** reviewer rules were reverted to original (`DOMAIN_RULES.md` 5,191 B = `.bak-20261227`, SHA-verified); reviewer artifacts live in `_archive_reviewer_20261227\`. **Rule: reviewer suggestions = opinions only, never adopt without asking user.**
+
+---
+
+## 4. Folder Map (root `ujalvav-savani\`)
+
+| Path | What |
+|---|---|
+| `MEMORY_STATE.json` | ⭐ Compact live state — read at every session start (656 lines) |
+| `GEMINI.md` | ⭐ Project rules (zero free-API fallback, low-token batching, human-lock, verification) |
+| `.agents\skills\ujalvav-revenue-ocr\` | OCR skill + `references\DOMAIN_RULES.md` (restored original) |
+| `.agents\skills\colab-t4-bridge\` | Colab T4/Unsloth 4-bit LoRA + Drive persistence + FastAPI tunnel playbook |
+| `extracted_json\` (49) | `<doc_id>.json` — **source of truth** |
+| `rebuilt_pdfs\` (300) | `<doc_id>.pdf/.jpg/.json` outputs |
+| `original_docs\`, `raw_pages\` | 48 source scans + rendered JPEGs |
+| `optical_archive\` (48), `vision_packets\` | Stage-0 enhanced tiles/crops |
+| `talati_archive\1971_1975\ujalvav\` | 97 AnyROR Form-6 PNGs + crossref JSONs |
+| `colab_talati_lora\` | Round-1/2 pack (DIRTY — green banners) |
+| `colab_talati_lora_clean\` | Clean pack zip 1.89 MB + `Talati_4bit_Gujarati_LoRA.ipynb` + FastAPI cell |
+| `colab_talati_round3\` | R3 pack (ready_not_run, needs banner strip) |
+| `colab_talati_round4\` | Verified Excel → LoRA samples |
+| `benchmarks\` | CER/digit benchmark JSONs |
+| `scripts\` | 17 py scripts (see §5) |
+| `tools\` | `excel_review.py`, `guj_doc_rebuilder.py` etc. (16 items) |
+| `INTELDOC_HUMAN_REVIEW.xlsx` (6.49 MB) | 14-col human review loop (`સમીક્ષા_યાદી` sheet) + 3 dated backups |
+| `land_ledger.db`, `inteldoc.json`, `reading_memory.json` | SQLite ledger, writer hints, reading memory |
+| `_archive_reviewer_20261227\` | Abandoned reviewer artifacts (do not use) |
+| `.venv\` | Project venv — ALWAYS use `.venv\Scripts\python.exe` |
+| `.env` | 3× `GEMINI_API_KEY_*` (verified HTTP 200 on 2026-12-27; NEVER print values) |
+
+Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalvav_backup_20261227_193409.zip` (1.31 GB).
+
+---
+
+## 5. Key Scripts
+
+| Script | Role |
+|---|---|
+| `scripts\eval_lora_cer_benchmark.py` | 🔴 Gate: 8 anchors/87 gold digits; `--tunnel`, `--pred-json`, `--baseline-only` |
+| `scripts\export_verified_excel_to_lora.py` | 22 locked Excel rows → R4 `.jsonl` |
+| `scripts\build_round3_pack.py`, `build_talati_training_pack.py` | Pack builders |
+| `scripts\corpus_health_check.py`, `fidelity_eval.py` | Mandatory post-edit verification |
+| `scripts\prep_vision_packet.py` | Compact CLAHE tiles (3–5 docs/batch) |
+| `scripts\word_crop_extractor.py`, `smart_ocr_helper.py`, `benchmark_ocr_methods.py` | Crop/OCR helpers |
+| `scripts\rebuild_page4_1971_61p3_p2.py` | Page #4 rebuild |
+| `scripts\anyror_cdp_recorder_bot.py`, `anyror_manual_assist_collector.py` | AnyROR archive collectors |
+| `tools\excel_review.py` | Excel import/export loop → `proof_status`, SQLite, `reading_memory.json`, writer_hints (does NOT auto-export LoRA — use the script above) |
+| `tools\guj_doc_rebuilder.py` | `--from-json --algomatrix --replay-archive --skip-visual-qa` |
+
+---
+
+## 6. Hard Rules (non-negotiable)
+
+1. **Zero free-API fallback** — no `bynara/zenmux/bluesminds/nvidia-nim` vision; Direct Vision OCR → JSON → local offline Python only.
+2. **Never overwrite HUMAN-VERIFIED rows/docs**; never change transcribed digits to balance Base-40 (flag only). Blank stays blank; `[UNCERTAIN]` only for written-but-unreadable; digits stay in page script.
+3. **Low-token:** read only `MEMORY_STATE.json` at session start; 3–5 docs/batch; concise Hinglish replies.
+4. **PowerShell 5.1:** use `;` not `&&`; no nested-quote `python -c` — write helper `.py` in scratch dir; full venv python path.
+5. **No matplotlib in venv** — charts via Pillow/SVG/HTML.
+6. **Never print `.env`/`kaggle.json` values; never solve/bypass CAPTCHAs.**
+7. **Colab uploads blocked on protected pages** — ask user to drag-drop in the open tab.
+8. Update `MEMORY_STATE.json` before ending every work batch.
+
+## 7. Environment Facts (do not re-discover)
+
+- PC GPU: Intel UHD 620 → CPU-only, no local training. Training = **Colab T4 + Unsloth 4-bit**, adapter persisted to Google Drive.
+- Chrome CDP `127.0.0.1:9222` currently **dead**; use Antigravity browser subagent (reuse existing tab via send_message — never spawn duplicate tabs).
+- Kaggle account `humanbeingind` in **cooldown** ("account too new").
+- Kilo Code installed in **VS Code** (`kilocode.kilo-code v7.11.3`), recommended model `gemini-2.5-flash`; Antigravity itself has no extension CLI.
+- graphify MCP: **no repositories authorized** (needs app.graphify.com setup) — not usable for this local folder yet.
+- Builtin skills available: `agy-customizations`, `automation`, `plugin`, etc. Project skills: `ujalvav-revenue-ocr`, `colab-t4-bridge`.
+
+## 8. Immediate Next Actions (for the new agent)
+
+1. Read `MEMORY_STATE.json` + this file. Do NOT re-scan everything.
+2. 🔵 Build `scripts\pc_colab_bridge.py` (zero drag-drop PC↔Colab sync; see `colab-t4-bridge` skill for the FastAPI/tunnel pattern).
+3. 🟣 Then run color-deconv/Sauvola/line-removal tests per §2.
+4. 🟢 Before any R3 Colab run: strip the 22 green answer banners from `colab_talati_round3` pack (reuse clean-pack method).
+5. 🔴 Every LoRA round must pass `eval_lora_cer_benchmark.py` vs Round-4 baseline before lock.
+6. 🟡 Phase-2 map engine work starts only after Page #4 human lock + Page #5+ PDFs; inputs listed in §1.
