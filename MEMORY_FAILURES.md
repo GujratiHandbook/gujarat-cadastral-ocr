@@ -80,3 +80,8 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 ## 2026-12-28 - edit_file corrupts content containing JSON braces in some cases
 - FACT: Repeated `edit_file` attempts failed with "target content not found" on lines containing `{...}` literals.
 - ACTION: For such lines, patch via PowerShell `Get-Content -Raw` + `.Replace()` + `Set-Content`, then verify with `Select-String`.
+## 2026-12-28 - PRIVACY INCIDENT: git add -A leaked personal data to public repo
+- FACT: A blanket `git add -A` staged showcase_v114/ scans, land_ledger.db-wal/shm and other personal files; commit 78e90b2 was pushed to the PUBLIC repo GujratiHandbook/gujarat-cadastral-ocr and stayed exposed for ~15 minutes before force-push removal (de8ded2).
+- PROOF: git show --stat 78e90b2 listed showcase_v114/*.jpg, *.pdf, land_ledger.db-shm/wal; GitHub API confirmed visibility=public at 18:05 UTC.
+- ACTION: NEVER use `git add -A` or `git add .` in this repo. Stage files EXPLICITLY by name. Before every push run scripts/memory_audit.py (checks HEAD tree + staged files). .gitignore now covers showcase_v114/, land_ledger.db*, reports/, exemplar_vault/, MEMORY_STATE.json and more.
+
