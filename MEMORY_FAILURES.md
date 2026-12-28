@@ -90,3 +90,8 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - FACT: As of Dec 2026, Kaggle has widespread T4 capacity shortage; queued kernels can wait hours to days. QUEUED status with failureMessage=null means accepted and waiting - no user click/confirmation needed.
 - PROOF: Web research (Kaggle community reports: queue positions in hundreds/thousands, waits up to days); our kernel humanbeingind/talati-4-bit-gujarati-lora-t4 shows QUEUED, failureMessage null.
 - ACTION: Do not panic-resubmit. Wait. If still QUEUED after ~3 hours with zero movement, cancel and re-push once. Off-peak hours clear faster. Colab (Track B) is the fallback.
+
+## 2026-12-29 00:05 IST - USER OVERRIDE: nvidia-nim vision allowed in lab
+- FACT: User explicitly overrode the 'Zero Free-API Fallback' rule. Scope: the ban on weak external Vision APIs (bynara, zenmux, bluesminds, nvidia-nim) applies ONLY to the main-line project (ujalvav-savani) and its chats. It does NOT apply to work under the lab folder (ujalvav-savani-lab).
+- PROOF: User instruction 2026-12-29 00:05 IST: 'I override this rule now'.
+- ACTION: In lab, Qwen VL via NIM is permitted as a vision worker. Still run the fidelity gate (3-5 ground-truth crops vs known 98-100% rebuilds) before trusting it for new OCR. Main-line project rules stay unchanged.

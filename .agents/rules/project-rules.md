@@ -27,6 +27,10 @@ Reply in **simple English only**. No Gujarati or Hinglish, even if the user writ
 | Local | — | Impossible (Intel UHD 620, CPU only) |
 
 ## 4. OCR Pipeline
+- **Main-line project (`ujalvav-savani`):** Direct Vision only → `extracted_json/<doc_id>.json`. The ban on weak external Vision APIs (bynara, zenmux, bluesminds, nvidia-nim) stays in force here.
+- **Lab folder (`ujalvav-savani-lab`):** USER OVERRIDE 2026-12-29 — the ban does NOT apply. Qwen VL via NVIDIA NIM is permitted as a vision worker, but must first pass the fidelity gate (3–5 ground-truth crops compared against known 98–100% rebuilds) before being trusted for new OCR.
+- Then local offline: `tools\guj_doc_rebuilder.py --from-json --algomatrix --replay-archive --skip-visual-qa`.
+- Batch size: 3–5 documents per batch. Never dump all 48 pages into one turn.
 - Direct Vision only → `extracted_json/<doc_id>.json`.
 - Then local offline: `tools\guj_doc_rebuilder.py --from-json --algomatrix --replay-archive --skip-visual-qa`.
 - Batch size: 3–5 documents per batch. Never dump all 48 pages into one turn.
