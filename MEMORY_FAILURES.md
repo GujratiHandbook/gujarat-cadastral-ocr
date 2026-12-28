@@ -1,0 +1,82 @@
+# MEMORY_FAILURES — Dead Ends and Root Causes
+
+Purpose: prevent any future session from repeating a known failure. Append-only.
+Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
+
+---
+
+## 2026-12-28 - Browser subagents cannot control Chrome (quota-dead)
+- FACT: Every `invoke_subagent` browser task fails with `429 RESOURCE_EXHAUSTED`. Subagents route through the "Gemini Helium" master account, whose quota is exhausted.
+- PROOF: 247 lines containing `429` and 13 explicit `RESOURCE_EXHAUSTED` events in one session transcript; 3 browser subagents launched, 0 succeeded.
+- ACTION: Never launch a browser subagent for Chrome automation on this machine. Use `scripts/colab_cdp_bridge.py` (Playwright over CDP) instead.
+
+## 2026-12-28 - chrome://inspect toggle does NOT enable real remote debugging
+- FACT: The toggle at `chrome://inspect/#remote-debugging` creates a restricted proxy, not a CDP endpoint. All HTTP discovery paths (`/`, `/json`, `/json/list`, `/json/version`) return **404**. Playwright `connect_over_cdp` fails with "Unexpected status 404".
+- PROOF: Chrome 159.0.8154.113 on port 9222 (toggle on) returned 404 on every path; process had no `--remote-debugging-port` flag.
+- ACTION: Launch a **separate** Chrome instance with the explicit flag and a dedicated profile.
+
+## 2026-12-28 - Chrome 136+ blocks the debug port on the default profile
+- FACT: Chrome 159 refuses `--remote-debugging-port` when using the user's default profile directory.
+- PROOF: Documented Chrome security change; confirmed by the need for `--user-data-dir`.
+- ACTION: Always pass a dedicated `--user-data-dir`. Working setup: port **9223**, profile `%USERPROFILE%\chrome-debug-profile`.
+
+## 2026-12-28 - PowerShell drops unquoted paths containing spaces
+- FACT: `--user-data-dir=C:\Users\LAPTOP HUB\...` splits at the space; Chrome silently exits and no port opens.
+- PROOF: Launch without quotes → process not alive, port dead. Launch with embedded quotes → `CDP OK`.
+- ACTION: Always embed quotes inside the argument: `'--user-data-dir="' + $path + '"'`.
+
+## 2026-12-28 - PowerShell 5.1 shell quirks (do not re-discover)
+- FACT: This is Windows PowerShell 5.1, not PowerShell 7.
+- ACTION:
+  - Use `;` to chain. `&&` and `||` are invalid.
+  - No `&` background operator; no `head`/`tail`/`grep`.
+  - `Sort-LastWriteTime` does not exist → use `Sort-Object LastWriteTime`.
+  - `Start-Job` loses the working directory → always use absolute paths inside `-ScriptBlock`.
+  - Backtick-n inside **single** quotes does not expand → build newlines with `[char]10`.
+  - Never use nested quotes in `python -c`; write a helper `.py` file instead.
+  - Always call the interpreter by full path: `.venv\Scripts\python.exe`.
+
+## 2026-12-28 - Kaggle CLI metadata filenames
+- FACT: Current kaggle CLI requires `dataset-metadata.json` for datasets and `kernel-metadata.json` for kernels. Older names (`kernel-meta.json`) raise `ValueError: Metadata file not found`.
+- PROOF: Both errors observed, both fixed by renaming.
+- ACTION: Use the exact filenames above.
+
+## 2026-12-28 - Kaggle status object is not JSON-serializable
+- FACT: `api.kernels_status()` returns `ApiGetKernelSessionStatusResponse`; `json.dumps()` raises `TypeError`.
+- ACTION: Use `str(status)` when printing or matching.
+
+## 2026-12-28 - Colab UI file upload is blocked on protected pages
+- FACT: Drag-drop of `.ipynb`/`.zip` fails on authenticated Colab pages via automation.
+- PROOF: Observed across multiple automation attempts in earlier sessions; Colab serves the editor inside an authenticated shell that rejects programmatic drops.
+- ACTION: Prefer headless routes (Kaggle API). If Colab is required, the user must drag-drop manually in a visible window.
+- FACT: Drag-drop of `.ipynb`/`.zip` fails on authenticated Colab pages via automation.
+- ACTION: Prefer headless routes (Kaggle API). If Colab is required, the user must drag-drop manually in a visible window.
+
+## 2026-12-28 - Local GPU cannot train
+- FACT: Intel UHD Graphics 620, CPU-only. No CUDA, no torch in the lab venv.
+- PROOF: `pip show torch` returns nothing in `.venv`; adapter reported as Intel UHD Graphics 620.
+- ACTION: All training runs remotely (Kaggle T4 or Colab T4). Never attempt local training.
+- FACT: Intel UHD Graphics 620, CPU-only. No CUDA, no torch in the lab venv.
+- ACTION: All training runs remotely (Kaggle T4 or Colab T4). Never attempt local training.
+
+## 2026-12-28 - Antigravity has no live-screen / remote-control feature
+- FACT: There is no AnyDesk-style built-in PC screen streaming or control in the Antigravity app. No remote tool (AnyDesk/TeamViewer) is installed; RDP is disabled (`fDenyTSConnections=1`).
+- ACTION: Do not offer screen-share or remote-control. For phone-side approval, describe the exact manual step instead.
+
+## 2026-12-28 - Weak external Vision APIs are forbidden
+- FACT: `bynara`, `zenmux`, `bluesminds`, `nvidia-nim` vision endpoints are unreliable for this corpus.
+- PROOF: Recorded in project rules after poor Gujarati handwriting extraction quality from those endpoints.
+- ACTION: OCR only via Direct Vision into `extracted_json/<doc_id>.json`, then local offline Python with `--from-json --algomatrix --replay-archive --skip-visual-qa`.
+- FACT: `bynara`, `zenmux`, `bluesminds`, `nvidia-nim` vision endpoints are unreliable for this corpus.
+- ACTION: OCR only via Direct Vision into `extracted_json/<doc_id>.json`, then local offline Python with `--from-json --algomatrix --replay-archive --skip-visual-qa`.
+
+## 2026-12-28 - Never pin xformers on Colab/Unsloth
+- FACT: `xformers==0.0.29.post3` breaks on Python 3.13 / CUDA 13 environments.
+- PROOF: Documented in the `colab-t4-bridge` runbook after install failures on Colab (Python 3.13, CUDA 13.0, T4 15360 MiB).
+- ACTION: Omit the pin entirely. Use `load_in_4bit=True` and `fp16=True`.
+- FACT: `xformers==0.0.29.post3` breaks on Python 3.13 / CUDA 13 environments.
+- ACTION: Omit the pin entirely. Use `load_in_4bit=True` and `fp16=True`.
+
+## 2026-12-28 - edit_file corrupts content containing JSON braces in some cases
+- FACT: Repeated `edit_file` attempts failed with "target content not found" on lines containing `{...}` literals.
+- ACTION: For such lines, patch via PowerShell `Get-Content -Raw` + `.Replace()` + `Set-Content`, then verify with `Select-String`.

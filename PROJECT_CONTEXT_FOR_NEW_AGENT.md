@@ -148,3 +148,9 @@ Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalva
 - LANGUAGE RULE: user is on the iPhone Antigravity app. Reply in SIMPLE ENGLISH ONLY (no Gujarati/Hinglish mixing).
 - Track B (Colab CDP, port 9223 debug profile) DEFERRED to tomorrow - needs one-time Google sign-in on PC. Debug Chrome window left idle; do not retry tonight.
 - CURRENT FOCUS: Track A (Kaggle T4). Kernel humanbeingind/talati-4-bit-gujarati-lora-t4 status = QUEUED. Auto-check timer runs every 30 min; on COMPLETE run pull command to fetch LoRA weights.
+
+## 2026-12-28 23:35 IST - Adaptive Memory System installed
+- GLOBAL layer (applies to every model incl. Qwen): ~/.gemini/config/GEMINI.md (operating contract: language, 3 truth rules, failure discipline, token protocol, long-context discipline, memory stack, privacy) + AGENTS.md (model-specific notes: Qwen 1M context usage, handoff protocol).
+- WORKSPACE layer: .agents/rules/project-rules.md (always-on constraints), .agents/skills/memory-sync/SKILL.md (load/commit/log-failure/privacy procedure), MEMORY_FAILURES.md (17 dead ends with FACT/PROOF/ACTION).
+- TOOL: scripts/memory_audit.py - checks layers exist, 24KB rule cap, JSON validity, git privacy leaks, proof coverage. Ran it: RESULT HEALTHY.
+- Kaggle training still QUEUED.

@@ -33,3 +33,19 @@ scratch/
 colab_talati_lora_clean/kaggle_output/
 colab_talati_lora_clean/kaggle_kernel/
 
+
+# PRIVACY HARDENING (post-incident 2026-12-28)
+showcase_v114/
+land_ledger.db*
+BATCH_PROGRESS.json
+BATCH_SUMMARY.md
+CORPUS_HEALTH.md
+INTELDOC_HUMAN_REVIEW.md
+INTELDOC_HUMAN_REVIEW.xlsx
+inteldoc.json
+reading_memory.json
+exemplar_vault/
+reports/
+MEMORY_STATE.json
+spanner_cg_index.json
+*.bak*
