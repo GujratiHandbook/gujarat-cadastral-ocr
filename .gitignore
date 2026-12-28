@@ -27,3 +27,9 @@ colab_talati_round4/
 kaggle_smoke/
 _archive_reviewer_20261227/
 _test_step3_tmp/
+
+# kaggle runner artifacts (personal data - never commit)
+scratch/
+colab_talati_lora_clean/kaggle_output/
+colab_talati_lora_clean/kaggle_kernel/
+

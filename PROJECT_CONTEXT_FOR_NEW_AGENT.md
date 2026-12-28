@@ -123,3 +123,16 @@ Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalva
 4. 🟢 Before any R3 Colab run: strip the 22 green answer banners from `colab_talati_round3` pack (reuse clean-pack method).
 5. 🔴 Every LoRA round must pass `eval_lora_cer_benchmark.py` vs Round-4 baseline before lock.
 6. 🟡 Phase-2 map engine work starts only after Page #4 human lock + Page #5+ PDFs; inputs listed in §1.
+## 2026-12-28 Night Update
+- Varsai PDF delivery CONFIRMED: 3 post-training rebuilds (12:06/12:28/12:50 AM 27-12) delivered as artifacts 1_/2_/3_.
+- Benchmark doc created: BENCHMARK_HELIUM_VS_REFINED.md (Helium 429-loop vs refined state-first method).
+- Next: real Colab T4 run (user drag-drop), then Step 2 Color-Deconv/Sauvola.
+
+## 2026-12-28 22:55 IST - Kaggle Track A LIVE
+- Fixed automation plan: Track A = Kaggle Kernels API (headless, no browser, no user intervention). Track B backup = Colab via user Chrome CDP (9222).
+- scripts/kaggle_t4_runner.py built: prepare/push/status/poll/pull/run-all. Kaggle auth OK as humanbeingind.
+- Dataset uploaded: humanbeingind/talati-training-pack (private, 1.88MB train_images.zip).
+- Kernel pushed: humanbeingind/talati-4-bit-gujarati-lora-t4 (private, GPU=T4, internet on) - status QUEUED at 22:54 IST.
+- Notebook adapted for Kaggle: data from /kaggle/input, no xformers pin, CUDA_VISIBLE_DEVICES=0, outputs to /kaggle/working.
+- .gitignore hardened: scratch/, kaggle_output/, kaggle_kernel/ excluded (personal data).
+- NEXT: poll status, on completion pull LoRA weights, then run inference on Varsai crops.
