@@ -136,3 +136,10 @@ Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalva
 - Notebook adapted for Kaggle: data from /kaggle/input, no xformers pin, CUDA_VISIBLE_DEVICES=0, outputs to /kaggle/working.
 - .gitignore hardened: scratch/, kaggle_output/, kaggle_kernel/ excluded (personal data).
 - NEXT: poll status, on completion pull LoRA weights, then run inference on Varsai crops.
+
+## 2026-12-28 23:10 IST - Track B (Colab CDP) WORKING
+- Root cause found: chrome://inspect toggle does NOT expose CDP HTTP (404); Chrome 136+ blocks debug port on default profile. Chrome here = v159.
+- Solution: separate debug Chrome window, port 9223, profile C:\Users\LAPTOP HUB\chrome-debug-profile (path has space - MUST quote in args).
+- scripts/colab_cdp_bridge.py built: tabs/open/probe/screenshot via playwright connect_over_cdp. No browser.close() (never kill user Chrome).
+- CDP connect VERIFIED. Debug profile needs ONE-TIME Google sign-in by user (Colab tab auto-opens at signin).
+- Launch cmd: chrome.exe --remote-debugging-port=9223 --user-data-dir="%USERPROFILE%\chrome-debug-profile" <url>
