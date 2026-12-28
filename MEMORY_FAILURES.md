@@ -132,3 +132,8 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - PROOF: app.asar contains 'supportsVision' 19 times (schema field 'Supports vision' with Auto detect/Supported/Unsupported); custom_models.json before fix: supportsVision=None for qwen entry.
 - FIX: added supportsVision=true to models/nvidia/qwen/qwen4-35b-a3b in C:\\Users\\LAPTOP HUB\\.gemini\\antigravity\\custom_models.json (backup: custom_models.json.bak-20261229). App restart needed to reload config.
 - NOTE: Direct NIM API image call to qwen4-35b-a3b still returns HTTP 503 'content safety screening is temporarily unavailable' (NIM-side outage). Config bug is fixed; API-side vision test pending NIM recovery.
+
+## 2026-12-29 01:20 IST - Vision worker wired: vision-ocr subagent (Gemini Flash)
+- FACT: Both NIM vision models (nemotron-3.5-super-vl-120b-a12b, qwen4-35b-a3b) return HTTP 503 'content safety screening is temporarily unavailable' on image requests - NIM image path down. Decision: wire Gemini 3.5 Flash as the dedicated vision OCR worker.
+- PROOF: Direct NIM image tests at 01:18 IST both 503.
+- ACTION: Subagent type 'vision-ocr' defined (read-only, no write tools). Invoke with invoke_subagent(TypeName='vision-ocr', Model='flash', ...) for any OCR/image task. Test in progress on varsai_crop_col4_officer.jpg. When NIM vision recovers, it can be re-tested as a free alternative.
