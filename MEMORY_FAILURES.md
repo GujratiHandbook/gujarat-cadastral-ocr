@@ -137,3 +137,9 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - FACT: Both NIM vision models (nemotron-3.5-super-vl-120b-a12b, qwen4-35b-a3b) return HTTP 503 'content safety screening is temporarily unavailable' on image requests - NIM image path down. Decision: wire Gemini 3.5 Flash as the dedicated vision OCR worker.
 - PROOF: Direct NIM image tests at 01:18 IST both 503.
 - ACTION: Subagent type 'vision-ocr' defined (read-only, no write tools). Invoke with invoke_subagent(TypeName='vision-ocr', Model='flash', ...) for any OCR/image task. Test in progress on varsai_crop_col4_officer.jpg. When NIM vision recovers, it can be re-tested as a free alternative.
+
+## 2026-12-29 01:58 IST - Vision worker WIRED via direct Gemini API (flash-lite, key 2)
+- FACT: (1) NIM vision models (nemotron-3.5-super-vl-120b-a12b, qwen4-35b-a3b) both HTTP 503 'content safety screening is temporarily unavailable' on images. (2) Antigravity subagent with Model='flash' hits 429 RESOURCE_EXHAUSTED (subagent routing still goes through dead Helium quota). (3) Direct Gemini API: GEMINI_API_KEY_1 and _3 = 429 quota exhausted; GEMINI_API_KEY_2 = LIVE. gemini-3.5-flash = 503 high demand spike; gemini-3.5-flash-lite = WORKS (1.7-3s).
+- PROOF: scripts/vision_ocr_worker.py on varsai_crop_col4_officer.jpg -> '[OK] gemini-3.5-flash-lite 3021 ms' with real Gujarati transcription + date + [?] marks.
+- ACTION: Use scripts/vision_ocr_worker.py for all OCR/vision tasks. It tries models flash-lite -> flash and keys 2 -> 1 -> 3 with retry on 503/429. Do NOT use invoke_subagent for vision (429). Do NOT use NIM for images until 503 clears.
+- Subagent 'vision-ocr' was defined but is unusable (429) - ignore it.
