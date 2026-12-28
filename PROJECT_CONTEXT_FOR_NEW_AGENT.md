@@ -143,3 +143,8 @@ Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalva
 - scripts/colab_cdp_bridge.py built: tabs/open/probe/screenshot via playwright connect_over_cdp. No browser.close() (never kill user Chrome).
 - CDP connect VERIFIED. Debug profile needs ONE-TIME Google sign-in by user (Colab tab auto-opens at signin).
 - Launch cmd: chrome.exe --remote-debugging-port=9223 --user-data-dir="%USERPROFILE%\chrome-debug-profile" <url>
+
+## 2026-12-28 23:23 IST - Decisions
+- LANGUAGE RULE: user is on the iPhone Antigravity app. Reply in SIMPLE ENGLISH ONLY (no Gujarati/Hinglish mixing).
+- Track B (Colab CDP, port 9223 debug profile) DEFERRED to tomorrow - needs one-time Google sign-in on PC. Debug Chrome window left idle; do not retry tonight.
+- CURRENT FOCUS: Track A (Kaggle T4). Kernel humanbeingind/talati-4-bit-gujarati-lora-t4 status = QUEUED. Auto-check timer runs every 30 min; on COMPLETE run pull command to fetch LoRA weights.
