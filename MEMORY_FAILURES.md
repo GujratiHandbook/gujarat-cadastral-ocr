@@ -143,3 +143,8 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - PROOF: scripts/vision_ocr_worker.py on varsai_crop_col4_officer.jpg -> '[OK] gemini-3.5-flash-lite 3021 ms' with real Gujarati transcription + date + [?] marks.
 - ACTION: Use scripts/vision_ocr_worker.py for all OCR/vision tasks. It tries models flash-lite -> flash and keys 2 -> 1 -> 3 with retry on 503/429. Do NOT use invoke_subagent for vision (429). Do NOT use NIM for images until 503 clears.
 - Subagent 'vision-ocr' was defined but is unusable (429) - ignore it.
+
+## 2026-12-29 02:00 IST - 16h orchestration benchmark + code-preflight skill for Qwen
+- FACT: 10 model shifts (Gemini/Flash-Lite/Qwen/DeepSeek) in one chat, 459 turns, 449 tool calls, 23 commits, 24 failure entries, 0 re-explanations after memory stack install.
+- PROOF: benchmarks/BENCHMARK_ORCHESTRATION_16H.md (transcript stats + git log).
+- ACTION: Added .agents/skills/code-preflight/SKILL.md for Qwen (10-point pre-flight checklist: read log, verify layout, check versions, check API renames, no json.dumps on SDK objects, verify patch, PS 5.1 rules, 2-failure rule, explicit git staging).
