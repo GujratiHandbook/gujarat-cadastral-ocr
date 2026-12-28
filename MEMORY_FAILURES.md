@@ -121,3 +121,8 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - LEVEL 4 (training params / TRL 1.20 landmines found by reading log): (a) datasets pin <4.0.0 installed 3.6.0 but trl 1.20.0 requires datasets>=4.7.0; (b) torchao 0.10.0 but unsloth-zoo 2026.12.14 requires torchao>=0.13.0; (c) SFTTrainer(tokenizer=) -> processing_class= in TRL 1.20; (d) SFTConfig(max_seq_length=) -> max_length= in TRL 1.20; (e) added report_to=none.
 - ACTION: cell 1 + cell 3 patched and verified; kernel re-pushed 00:50 IST -> QUEUED. Wait ~1h for T4 slot.
 - NIM benchmark running: 11/21 done; most models 404 'Function not found for account' (not enabled on free tier) or timeout; 2 OK so far (nemotron-3-nano-omni-30b, nemotron-3.5-lightning-30b).
+
+## 2026-12-29 00:56 IST - NIM benchmark stopped by user
+- FACT: User asked to stop the NIM model benchmark at 15/21 models. Partial results saved in benchmarks/nim_benchmark_results.json.
+- PROOF: task-1231 cancelled.
+- ACTION: Do not resume benchmark unless user asks. Working NIM models found: nemotron-3.5-super-vl-120b-a12b, nemotron-3.5-lightning-30b-a3b, nemotron-3-nano-omni-30b-a3b-reasoning, poolside/laguna-xs-2.1.
