@@ -85,3 +85,8 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - PROOF: git show --stat 78e90b2 listed showcase_v114/*.jpg, *.pdf, land_ledger.db-shm/wal; GitHub API confirmed visibility=public at 18:05 UTC.
 - ACTION: NEVER use `git add -A` or `git add .` in this repo. Stage files EXPLICITLY by name. Before every push run scripts/memory_audit.py (checks HEAD tree + staged files). .gitignore now covers showcase_v114/, land_ledger.db*, reports/, exemplar_vault/, MEMORY_STATE.json and more.
 
+
+## 2026-12-28 - Kaggle T4 queue can be slow right now (not our bug)
+- FACT: As of Dec 2026, Kaggle has widespread T4 capacity shortage; queued kernels can wait hours to days. QUEUED status with failureMessage=null means accepted and waiting - no user click/confirmation needed.
+- PROOF: Web research (Kaggle community reports: queue positions in hundreds/thousands, waits up to days); our kernel humanbeingind/talati-4-bit-gujarati-lora-t4 shows QUEUED, failureMessage null.
+- ACTION: Do not panic-resubmit. Wait. If still QUEUED after ~3 hours with zero movement, cancel and re-push once. Off-peak hours clear faster. Colab (Track B) is the fallback.
