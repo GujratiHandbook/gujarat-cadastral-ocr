@@ -100,3 +100,8 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - FACT: The account's NIM key (NVIDIA_NIM_API_KEY_1) exposes exactly 33 models. Only ONE Qwen exists: qwen/qwen4-35b-a3b (text-only, the current model). No qwen2.5-vl or qwen3-vl in the catalog - all 10 guessed VL IDs returned HTTP 404. Only vision models present: nvidia/nemotron-3.5-super-vl-120b-a12b (returned HTTP 503 Service Unavailable on test) and nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1 (embedding, not OCR).
 - PROOF: GET https://integrate.api.nvidia.com/v1/models with the key; probe script scripts/nim_vision_probe.py.
 - ACTION: Do NOT retry qwen VL IDs on NIM - they do not exist for this key. Options: (a) user checks build.nvidia.com for a Qwen VL model to enable on the free tier, (b) use Nemotron VL if/when its 503 clears, (c) keep Direct Vision (Antigravity/Gemini) as the OCR workhorse. Fidelity gate still required before trusting any new vision model.
+
+## 2026-12-29 00:15 IST - Decision: user explores NIM for a real Qwen VL first
+- FACT: User will visit build.nvidia.com to look for a Qwen VL (vision) model on the free tier before we wire any fallback. Gemini-only vision subagent wiring is DEFERRED - to be done only if the NIM exploration fails to find a better option.
+- PROOF: User instruction 2026-12-29 00:15 IST.
+- ACTION: When user returns with a model id, re-run scripts/nim_vision_probe.py with that id, then (if it works) add it to custom_models.json and define a vision subagent pinned to it, with the fidelity gate (3-5 ground-truth crops) before trusting it for new OCR. Do NOT wire Gemini vision subagent until NIM option is exhausted.
