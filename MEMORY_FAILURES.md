@@ -95,3 +95,8 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - FACT: User explicitly overrode the 'Zero Free-API Fallback' rule. Scope: the ban on weak external Vision APIs (bynara, zenmux, bluesminds, nvidia-nim) applies ONLY to the main-line project (ujalvav-savani) and its chats. It does NOT apply to work under the lab folder (ujalvav-savani-lab).
 - PROOF: User instruction 2026-12-29 00:05 IST: 'I override this rule now'.
 - ACTION: In lab, Qwen VL via NIM is permitted as a vision worker. Still run the fidelity gate (3-5 ground-truth crops vs known 98-100% rebuilds) before trusting it for new OCR. Main-line project rules stay unchanged.
+
+## 2026-12-29 00:15 IST - NIM catalog has NO Qwen VL model
+- FACT: The account's NIM key (NVIDIA_NIM_API_KEY_1) exposes exactly 33 models. Only ONE Qwen exists: qwen/qwen4-35b-a3b (text-only, the current model). No qwen2.5-vl or qwen3-vl in the catalog - all 10 guessed VL IDs returned HTTP 404. Only vision models present: nvidia/nemotron-3.5-super-vl-120b-a12b (returned HTTP 503 Service Unavailable on test) and nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1 (embedding, not OCR).
+- PROOF: GET https://integrate.api.nvidia.com/v1/models with the key; probe script scripts/nim_vision_probe.py.
+- ACTION: Do NOT retry qwen VL IDs on NIM - they do not exist for this key. Options: (a) user checks build.nvidia.com for a Qwen VL model to enable on the free tier, (b) use Nemotron VL if/when its 503 clears, (c) keep Direct Vision (Antigravity/Gemini) as the OCR workhorse. Fidelity gate still required before trusting any new vision model.
