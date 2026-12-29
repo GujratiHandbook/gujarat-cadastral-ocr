@@ -160,3 +160,9 @@ Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalva
 - FIX: scripts/kaggle_pull_talati.py (429 backoff + 'talati' filter + checkpoint) because kernel output had 6,843 files from guj_char_ds clone (deleted locally).
 - STATE: VERIFIED (files + safetensors header + trainer_state + zip CRC).
 - NEXT: run LoRA inference on Kaggle T4 (local PC has no GPU) on Varsai crops; compare vs baseline.
+
+## 2026-12-29 10:25 IST - Benchmark PDF + Adaptive Model Router
+- DONE: Generated BENCHMARK_PROJECT_16H.pdf (214 KB, table-rich, 8 sections: timeline, improvements, error profile, Kaggle debugging, NIM benchmark, Qwen suggestions, orchestration routing, verdict).
+- DONE: Built scripts/adaptive_model_router.py — routes tasks to most stable available model based on task type (code/debug/vision/analysis/planning), tracks health (success rate, latency, cooldown on 429/503/timeout), persists state in benchmarks/model_health.json.
+- STATE: VERIFIED (PDF created, router tested with demo output).
+- NEXT: Wait for user's next steps on core project (color-coded roadmap steps).
