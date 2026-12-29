@@ -2569,6 +2569,10 @@ def main():
                 _ent["row_idx"] = 100 + _tok_i  # Non-colliding sub-key for token/cell review items
                 _b1000 = _ent.get("bbox_1000")
                 _px_box = _dg.bbox1000_to_px(_b1000, _w_px, _h_px) if (_b1000 and _w_px > 0 and _h_px > 0) else None
+                if _px_box and _w_px > 0 and _h_px > 0:
+                    _area_frac = ((_px_box[2] - _px_box[0]) * (_px_box[3] - _px_box[1])) / float(_w_px * _h_px)
+                    if _area_frac > 0.12:
+                        _px_box = None  # Reject giant section boxes (>12% page) for cell/word review items!
                 if _px_box and os0 is not None and _w_px > 0:
                     _px_box = os0.snap_cell_bbox_to_columns(_px_box, _grid, _w_px, _h_px, tight_word_mode=True)
                 if _px_box:

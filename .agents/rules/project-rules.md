@@ -26,12 +26,12 @@ Reply in **simple English only**. No Gujarati or Hinglish, even if the user writ
 | **B — Colab T4** | `scripts/colab_cdp_bridge.py` (port 9223) | **BACKUP ONLY.** Workflow: `connect` → `probe` → `run_all` (verify `runtime=CONNECTED` before running cells) |
 | Local | — | Impossible (Intel UHD 620, CPU only) |
 
-## 4. OCR Pipeline
+## 4. OCR Pipeline & Master Vision Fallback Hook
+- **PRIMARY Vision & OCR Authority:** **Gemini Helium (master model, Direct Vision)** whenever online with quota.
+- **FALLBACK ONLY (`scripts/vision_ocr_worker.py` — Gemini 3.5 Flash / Flash-Lite):** Use **strictly** when Helium quota is exhausted, unavailable, or offline.
+- **MANDATORY Re-Audit Hook on Helium Return:** Every time Helium comes back onboard, it MUST audit, cross-check, and (if needed) fix ALL OCR guesses, pinpoint boxes, labels, and downstream branches created temporarily by Gemini 3.5 Flash / Flash-Lite — so temporary fallback work never lowers final benchmark accuracy.
 - **Main-line project (`ujalvav-savani`):** Direct Vision only → `extracted_json/<doc_id>.json`. The ban on weak external Vision APIs (bynara, zenmux, bluesminds, nvidia-nim) stays in force here.
 - **Lab folder (`ujalvav-savani-lab`):** USER OVERRIDE 2026-12-29 — the ban does NOT apply. Qwen VL via NVIDIA NIM is permitted as a vision worker, but must first pass the fidelity gate (3–5 ground-truth crops compared against known 98–100% rebuilds) before being trusted for new OCR.
-- Then local offline: `tools\guj_doc_rebuilder.py --from-json --algomatrix --replay-archive --skip-visual-qa`.
-- Batch size: 3–5 documents per batch. Never dump all 48 pages into one turn.
-- Direct Vision only → `extracted_json/<doc_id>.json`.
 - Then local offline: `tools\guj_doc_rebuilder.py --from-json --algomatrix --replay-archive --skip-visual-qa`.
 - Batch size: 3–5 documents per batch. Never dump all 48 pages into one turn.
 

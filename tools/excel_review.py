@@ -173,6 +173,51 @@ def _draw_badge(draw, xy: Tuple[int, int], text: str, fill=(211, 47, 47), scale:
     draw.text((x + int(7 * scale), y + int(6 * scale)), text, fill=(255, 255, 255))
 
 
+def _rotated_rect_poly(box: Tuple[int, int, int, int], angle_deg: float, pad: int = 3) -> List[Tuple[float, float]]:
+    import math
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    hw, hh = (x1 - x0) / 2.0 + pad, (y1 - y0) / 2.0 + pad
+    rad = math.radians(angle_deg)
+    c, s = math.cos(rad), math.sin(rad)
+    corners = [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)]
+    return [(cx + dx * c - dy * s, cy + dx * s + dy * c) for dx, dy in corners]
+
+
+def _draw_dynamic_highlight(
+    draw,
+    box: Tuple[int, int, int, int],
+    target_scope: str = "row",
+    angle_deg: float = 0.0,
+    polygon: Optional[List[Tuple[float, float]]] = None,
+    width: int = 4,
+    color=(229, 57, 53),
+):
+    """
+    Dynamic orientation-aware red highlighter:
+      - akshar / digit / token -> tight red ellipse/circle strictly around that char/digit
+      - word / cell            -> tight rounded red box (or rotated polygon if slanted)
+      - line / row             -> tight oriented polygon / rounded band matching text slant
+      - custom polygon         -> exact closed contour for tilted/non-straight citations
+    """
+    if polygon and len(polygon) >= 3:
+        draw.polygon(polygon, outline=color, width=width)
+        return
+    if abs(angle_deg) > 0.5:
+        pts = _rotated_rect_poly(box, angle_deg, pad=3)
+        draw.polygon(pts, outline=color, width=width)
+        return
+    x0, y0, x1, y1 = box
+    scope = (target_scope or "row").lower()
+    if scope in ("akshar", "digit", "char", "token"):
+        pad_x, pad_y = 4, 4
+        draw.ellipse([x0 - pad_x, y0 - pad_y, x1 + pad_x, y1 + pad_y], outline=color, width=width)
+    elif scope in ("word", "cell"):
+        draw.rounded_rectangle([x0 - 2, y0 - 2, x1 + 2, y1 + 2], radius=6, outline=color, width=width)
+    else:
+        draw.rounded_rectangle([x0, y0, x1, y1], radius=4, outline=color, width=max(2, width - 1))
+
+
 def _render_crop_assets(
     img_path: str,
     bbox: Optional[List[int]],
@@ -184,6 +229,8 @@ def _render_crop_assets(
     body_band: Optional[List[float]] = None,
     target_scope: str = "row",
     target_label: str = "",
+    angle_deg: float = 0.0,
+    polygon: Optional[List[Tuple[float, float]]] = None,
 ) -> Tuple[bytes, int, int]:
     if Image is None or not img_path or not os.path.exists(img_path):
         if out_popup_jpg:
@@ -192,16 +239,27 @@ def _render_crop_assets(
         return _TINY_PNG, 240, 80
     im = Image.open(img_path).convert("RGB")
     inner_box: Optional[Tuple[int, int, int, int]] = None
-    is_cell = (target_scope in ("cell", "token"))
+    has_real_bbox = bool(bbox and len(bbox) == 4)
+    has_poly = bool(polygon and len(polygon) >= 3)
+    scope_low = (target_scope or "row").lower()
+    is_targeted = scope_low in ("cell", "token", "word", "akshar", "digit", "char")
+    oversized_bbox = False
+    if has_real_bbox and is_targeted:
+        bx0, by0, bx1, by1 = [int(v) for v in bbox]
+        box_area = max(1, abs(bx1 - bx0) * abs(by1 - by0))
+        page_area = max(1, im.width * im.height)
+        if (box_area / float(page_area)) > 0.12:
+            # Guardrail: refuse to draw a giant lazy box (>12% of page) for a single word/cell!
+            oversized_bbox = True
+            has_real_bbox = False
     if from_strip:
         crop = im.crop((0, 0, im.width, max(60, int(im.height * 0.22))))
-    elif bbox and len(bbox) == 4:
+    elif has_real_bbox:
         x0, y0, x1, y1 = [int(v) for v in bbox]
         bw, bh = max(24, x1 - x0), max(18, y1 - y0)
-        if is_cell:
-            # Show clean reading context around the cell while keeping RED box strictly around the single doubtful word/number
-            pad_x = max(135, int(bw * 1.15))
-            pad_y = max(44, int(bh * 1.05))
+        if is_targeted:
+            pad_x = max(120, int(bw * 1.15))
+            pad_y = max(40, int(bh * 1.05))
             cx0 = max(0, x0 - pad_x)
             cy0 = max(0, y0 - pad_y)
             cx1 = min(im.width, x1 + pad_x)
@@ -209,13 +267,19 @@ def _render_crop_assets(
         else:
             cx0 = max(0, x0 - 24)
             cy0 = max(0, y0 - 16)
-            # If tight box stops before Aakar column on wide ledgers, widen right margin slightly so Aakar is visible
             cx1 = min(im.width, max(x0 + 48, x1 + 28, int(im.width * 0.68) if (x0 < im.width * 0.45 and (x1 - x0) < im.width * 0.45) else x1 + 28))
             cy1 = min(im.height, max(y0 + 36, y1 + 18))
         crop = im.crop((cx0, cy0, cx1, cy1))
         inner_box = (max(4, x0 - cx0), max(4, y0 - cy0), min(crop.width - 4, x1 - cx0), min(crop.height - 4, y1 - cy0))
+        if has_poly:
+            polygon = [(px - cx0, py - cy0) for px, py in polygon]
+    elif oversized_bbox:
+        # Show the area for human context, but do NOT draw a misleading giant red rectangle
+        x0, y0, x1, y1 = [int(v) for v in bbox]
+        crop = im.crop((max(0, x0 - 20), max(0, y0 - 20), min(im.width, x1 + 20), min(im.height, y1 + 20)))
+        inner_box = None
     else:
-        # Fallback: NEVER dump an un-cropped full page into Col E; tightly crop the computed row band with context
+        # Honest fallback: crop the estimated band for human sight, but do NOT draw a fake red box!
         fx0, fy0, fx1, fy1 = _compute_mark_box(None, row_idx, max(1, total_rows), im.width, im.height, body_band=body_band)
         pad_y = max(30, int((fy1 - fy0) * 0.55))
         cx0 = max(0, fx0 - 20)
@@ -223,9 +287,9 @@ def _render_crop_assets(
         cx1 = min(im.width, fx1 + 36)
         cy1 = min(im.height, fy1 + pad_y)
         crop = im.crop((cx0, cy0, cx1, cy1))
-        inner_box = (max(4, fx0 - cx0), max(4, fy0 - cy0), min(crop.width - 4, fx1 - cx0), min(crop.height - 4, fy1 - cy0))
+        inner_box = None
 
-    # High-res popup JPEG (~1120px wide) with clean TOP header bar + crisp red highlight box on the target word/row
+    # High-res popup JPEG (~1120px wide) with dynamic oriented red highlight ONLY when real bbox/polygon exists
     if out_popup_jpg:
         os.makedirs(os.path.dirname(os.path.abspath(out_popup_jpg)), exist_ok=True)
         pop_w = 1120
@@ -235,35 +299,47 @@ def _render_crop_assets(
         pop_im = Image.new("RGB", (pop_w, pop_h + head_h), (255, 255, 255))
         pop_im.paste(pop_body, (0, head_h))
         dp = ImageDraw.Draw(pop_im)
-        dp.rectangle([0, 0, pop_w - 1, head_h - 1], fill=(183, 28, 28))
-        lbl_txt = f"{rid} - TARGET CELL ({target_label}) - ZOOM" if (is_cell and target_label) else f"{rid} - ZOOM"
+        hdr_color = (183, 28, 28) if (has_real_bbox or has_poly) else (180, 120, 0)
+        dp.rectangle([0, 0, pop_w - 1, head_h - 1], fill=hdr_color)
+        # Keep PIL bitmap-font banner strictly ASCII so Gujarati never renders as □□□ tofu boxes!
+        safe_lbl = re.sub(r"[^\x20-\x7E]+", "", str(target_label or "")).strip()
+        if oversized_bbox:
+            lbl_txt = f"{rid} - OVERSIZED_BBOX (>12% PAGE) - NEEDS PINPOINT LOC" + (f" ({safe_lbl})" if safe_lbl else "")
+        elif is_targeted and safe_lbl and (has_real_bbox or has_poly):
+            lbl_txt = f"{rid} - TARGET ({safe_lbl}) - ZOOM"
+        elif has_real_bbox or has_poly:
+            lbl_txt = f"{rid} - ZOOM"
+        else:
+            lbl_txt = f"{rid} - NO-BBOX (NEEDS EXACT LOC)"
         dp.text((14, 11), lbl_txt, fill=(255, 255, 255))
-        dp.rectangle([2, head_h, pop_w - 3, pop_h + head_h - 3], outline=(211, 47, 47), width=4)
         if inner_box:
             sx, sy = pop_w / float(max(1, crop.width)), pop_h / float(max(1, crop.height))
             ix0 = min(pop_w - 18, max(6, int(inner_box[0] * sx)))
             iy0 = min(pop_h + head_h - 18, head_h + max(4, int(inner_box[1] * sy)))
             ix1 = min(pop_w - 6, max(ix0 + 14, int(inner_box[2] * sx)))
             iy1 = min(pop_h + head_h - 6, max(iy0 + 14, int(inner_box[3] * sy)))
-            dp.rectangle([ix0, iy0, ix1, iy1], outline=(229, 57, 53), width=6 if is_cell else 4)
+            spoly = [(px * sx, head_h + py * sy) for px, py in polygon] if polygon else None
+            _draw_dynamic_highlight(dp, (ix0, iy0, ix1, iy1), target_scope=scope_low, angle_deg=angle_deg, polygon=spoly, width=5 if is_targeted else 4)
         pop_im.save(out_popup_jpg, format="JPEG", quality=94)
 
-    # Compact Excel inline crop thumbnail (leaves clean bottom strip for ShellExecute =HYPERLINK)
+    # Compact Excel inline crop thumbnail — NO lazy full-border red box!
     target_w = 340
     target_h = max(62, min(102, int(crop.height * target_w / max(1, crop.width))))
     thumb = crop.resize((target_w, target_h), Image.LANCZOS)
     d = ImageDraw.Draw(thumb)
-    d.rectangle([2, 2, target_w - 3, target_h - 3], outline=(211, 47, 47), width=3)
-    if inner_box and is_cell:
+    d.rectangle([0, 0, target_w - 1, target_h - 1], outline=(180, 188, 198), width=1)
+    if inner_box:
         sx_t, sy_t = target_w / float(max(1, crop.width)), target_h / float(max(1, crop.height))
         tx0 = max(4, int(inner_box[0] * sx_t))
         ty0 = max(4, int(inner_box[1] * sy_t))
         tx1 = min(target_w - 4, max(tx0 + 10, int(inner_box[2] * sx_t)))
         ty1 = min(target_h - 4, max(ty0 + 10, int(inner_box[3] * sy_t)))
-        d.rectangle([tx0, ty0, tx1, ty1], outline=(229, 57, 53), width=4)
+        tpoly = [(px * sx_t, py * sy_t) for px, py in polygon] if polygon else None
+        _draw_dynamic_highlight(d, (tx0, ty0, tx1, ty1), target_scope=scope_low, angle_deg=angle_deg, polygon=tpoly, width=3)
     else:
-        d.rectangle([int(target_w * 0.03), 6, int(target_w * 0.96), target_h - 6], outline=(229, 57, 53), width=3)
-    _draw_badge(d, (6, 6), rid)
+        badge_txt = "OVERSIZED" if oversized_bbox else "NO-BBOX"
+        _draw_badge(d, (target_w - 98, 6), badge_txt, fill=(180, 120, 0), scale=0.85)
+    _draw_badge(d, (6, 6), rid, fill=(211, 47, 47) if inner_box else (180, 120, 0))
     buf = io.BytesIO()
     thumb.save(buf, format="PNG")
     return buf.getvalue(), target_w, target_h
@@ -683,18 +759,22 @@ def _load_existing_workbook_state(xlsx_path: str) -> Tuple[Dict[Tuple[str, int],
         return preserved, legacy_items
 
     for rm in rows:
-        # Support v8.8 14-col layout (Key in col 13), v8.6/v8.7 13-col (Key in col 12), and 12-col (Key in col 11)
-        if "|" in rm.get(13, ""):
+        # Support v12 15-col layout (Key in col 14, FreeText in col 11), v8.8 14-col (Key in 13), 13-col (Key in 12), 12-col (Key in 11)
+        if "|" in rm.get(14, ""):
+            _, did, ridx_s = rm[14].split("|", 2)
+            st_col, sv_col, ar_col, ak_col, ft_col, p2s_col, p2c_col = 7, 8, 9, 10, 11, 12, 13
+            doc_col, lnk_col, err_col, ocr_col = 1, 2, 3, 6
+        elif "|" in rm.get(13, ""):
             _, did, ridx_s = rm[13].split("|", 2)
-            st_col, sv_col, ar_col, ak_col, p2s_col, p2c_col = 7, 8, 9, 10, 11, 12
+            st_col, sv_col, ar_col, ak_col, ft_col, p2s_col, p2c_col = 7, 8, 9, 10, -1, 11, 12
             doc_col, lnk_col, err_col, ocr_col = 1, 2, 3, 6
         elif "|" in rm.get(12, ""):
             _, did, ridx_s = rm[12].split("|", 2)
-            st_col, sv_col, ar_col, ak_col, p2s_col, p2c_col = 6, 7, 8, 9, 10, 11
+            st_col, sv_col, ar_col, ak_col, ft_col, p2s_col, p2c_col = 6, 7, 8, 9, -1, 10, 11
             doc_col, lnk_col, err_col, ocr_col = 1, 2, 3, 5
         elif "|" in rm.get(11, ""):
             _, did, ridx_s = rm[11].split("|", 2)
-            st_col, sv_col, ar_col, ak_col, p2s_col, p2c_col = 5, 6, 7, 9, 10, 10
+            st_col, sv_col, ar_col, ak_col, ft_col, p2s_col, p2c_col = 5, 6, 7, 9, -1, 10, 10
             doc_col, lnk_col, err_col, ocr_col = 1, 1, 2, 4
         else:
             continue
@@ -708,6 +788,7 @@ def _load_existing_workbook_state(xlsx_path: str) -> Tuple[Dict[Tuple[str, int],
             "survey": rm.get(sv_col, ""),
             "area": rm.get(ar_col, ""),
             "aakar": rm.get(ak_col, ""),
+            "free_text": rm.get(ft_col, "") if ft_col >= 0 else "",
             "phase2_scope": rm.get(p2s_col, PHASE2_CHOICES[0]) or PHASE2_CHOICES[0],
             "phase2_clue": rm.get(p2c_col, ""),
         }
@@ -975,8 +1056,8 @@ def export_review_xlsx(project: str, out_xlsx: Optional[str] = None, extra_jsons
                         pass
 
     wb = _OoxmlWorkbook()
-    # Sheet 1: સમીક્ષા_યાદી (14 cols: Crop Zoom Col E + Square Page Thumb Col F; zoom 80% fits 1 laptop screen)
-    s1 = wb.add_sheet("સમીક્ષા_યાદી", [6, 18, 19, 19, 47, 15, 22, 16, 15, 17, 12, 21, 27, 12], freeze_row=2, zoom_scale=80, hidden_cols={14})
+    # Sheet 1: સમીક્ષા_યાદી (15 cols A-O: Crop Zoom Col E + Square Page Thumb Col F + Free-Text Col L!)
+    s1 = wb.add_sheet("સમીક્ષા_યાદી", [6, 18, 19, 19, 47, 15, 22, 16, 15, 17, 12, 26, 21, 27, 12], freeze_row=2, zoom_scale=78, hidden_cols={15})
     wb.set_row(s1, 1, [
         (0, "INTELDOC", 3),
         (1, f"{inteldoc.safe_slug(project)}", 3),
@@ -989,9 +1070,10 @@ def export_review_xlsx(project: str, out_xlsx: Optional[str] = None, extra_jsons
         (8, "દા.ત. 62/1p1", 3),
         (9, "દા.ત. 1/04", 3),
         (10, "દા.ત. 3.26", 3),
-        (11, "Phase 2 શક્ય?", 3),
-        (12, "નોંધ (Guj/Eng/Hinglish) -> Ctrl+S", 3),
-        (13, "Key", 3),
+        (11, "દા.ત. ઉજળવાવ / ૩૨૪, ૪૬૧", 3),
+        (12, "Phase 2 શક્ય?", 3),
+        (13, "નોંધ (Guj/Eng/Hinglish) -> Ctrl+S", 3),
+        (14, "Key", 3),
     ], height_pt=26)
 
     headers = [
@@ -1006,9 +1088,10 @@ def export_review_xlsx(project: str, out_xlsx: Optional[str] = None, extra_jsons
         (8, "સાચો સ.નં.\n(Guj / Eng / Hinglish)", 1),
         (9, "સાચું ક્ષેત્રફળ એ.ગુ./હે.આ.\n(Guj/Eng/Hinglish)", 1),
         (10, "સાચો આકાર / નોંધ\n(Aakar)", 1),
-        (11, "Phase-2 માં ઉકેલની શક્યતા?\n(Future Multi-Doc Fix)", 1),
-        (12, "માનવ સમજ / Phase-2 નોંધ\n(Meaning, Monghi, Canal, Chek-chak)", 1),
-        (13, "સંદર્ભ_કી", 1),
+        (11, "સામાન્ય લખાઈ / નામ / નોંધ નં.\n(Free Text: Village/Name/Nondh)", 1),
+        (12, "Phase-2 માં ઉકેલની શક્યતા?\n(Future Multi-Doc Fix)", 1),
+        (13, "માનવ સમજ / Phase-2 નોંધ\n(Meaning, Monghi, Canal, Chek-chak)", 1),
+        (14, "સંદર્ભ_કી", 1),
     ]
     wb.set_row(s1, 2, headers, height_pt=52)
 
@@ -1035,6 +1118,7 @@ def export_review_xlsx(project: str, out_xlsx: Optional[str] = None, extra_jsons
                 it["full_img"], it["bbox"], rid, out_popup_jpg=crop_abs,
                 from_strip=False, row_idx=it["row_idx"], total_rows=it["total_rows"], body_band=it.get("body_band"),
                 target_scope=str(it.get("target_scope") or "row"), target_label=str(it.get("target_label") or ""),
+                angle_deg=float(it.get("angle_deg") or 0.0), polygon=it.get("polygon"),
             )
         elif it.get("strip_path") and os.path.exists(it["strip_path"]):
             png_b, wp, hp = _render_crop_assets(it["strip_path"], None, rid, out_popup_jpg=crop_abs, from_strip=True)
@@ -1062,7 +1146,7 @@ def export_review_xlsx(project: str, out_xlsx: Optional[str] = None, extra_jsons
         saved = preserved_edits.get((did, it["row_idx"]), {})
         st_val = saved.get("status") or STATUS_CHOICES[0]
         p2s_val = saved.get("phase2_scope") or PHASE2_CHOICES[0]
-        if any((saved.get("survey"), saved.get("area"), saved.get("aakar"))) or ("સુધારેલ" in st_val or "સાચું" in st_val or "તલાટી" in st_val):
+        if any((saved.get("survey"), saved.get("area"), saved.get("aakar"), saved.get("free_text"))) or ("સુધારેલ" in st_val or "સાચું" in st_val or "તલાટી" in st_val):
             done_cnt += 1
         elif p2s_val.startswith("હા") or "Phase 2" in st_val or saved.get("phase2_clue"):
             p2_cnt += 1
@@ -1088,9 +1172,10 @@ def export_review_xlsx(project: str, out_xlsx: Optional[str] = None, extra_jsons
             (8, saved.get("survey", ""), 2),
             (9, saved.get("area", ""), 2),
             (10, saved.get("aakar", ""), 2),
-            (11, p2s_val, 7),
-            (12, saved.get("phase2_clue", ""), 2),
-            (13, f"{rid}|{did}|{it['row_idx']}", 5),
+            (11, saved.get("free_text", ""), 2),
+            (12, p2s_val, 7),
+            (13, saved.get("phase2_clue", ""), 2),
+            (14, f"{rid}|{did}|{it['row_idx']}", 5),
         ], height_pt=row_ht)
         # Note: keep floating images without DrawingML hlinkClick (Excel 2019 sends DrawingML hlinks to Chrome; bottom =HYPERLINK opens XnView!)
         wb.add_image(s1, png_b, col_0=4, row_0=rn - 1, w_px=wp, h_px=hp, off_x_px=5, off_y_px=3)
@@ -1100,7 +1185,7 @@ def export_review_xlsx(project: str, out_xlsx: Optional[str] = None, extra_jsons
 
     if items:
         wb.add_dropdown(s1, f"H3:H{len(items) + 2}", STATUS_CHOICES)
-        wb.add_dropdown(s1, f"L3:L{len(items) + 2}", PHASE2_CHOICES)
+        wb.add_dropdown(s1, f"M3:M{len(items) + 2}", PHASE2_CHOICES)
     else:
         wb.set_row(s1, 3, [(0, "-", 5), (1, "હજુ સુધી કોઈ અસ્પષ્ટ (<85%) મુદ્દો નથી.", 5)], height_pt=24)
 
@@ -1230,15 +1315,18 @@ def import_review_xlsx(project: str, xlsx_path: str) -> Dict:
     feed.setdefault("human_eye_reviews", [])
 
     for rm in rows:
-        if "|" in rm.get(13, ""):
+        if "|" in rm.get(14, ""):
+            rid, did, ridx_s = rm[14].split("|", 2)
+            st_col, sv_col, ar_col, ak_col, ft_col, p2s_col, p2c_col = 7, 8, 9, 10, 11, 12, 13
+        elif "|" in rm.get(13, ""):
             rid, did, ridx_s = rm[13].split("|", 2)
-            st_col, sv_col, ar_col, ak_col, p2s_col, p2c_col = 7, 8, 9, 10, 11, 12
+            st_col, sv_col, ar_col, ak_col, ft_col, p2s_col, p2c_col = 7, 8, 9, 10, -1, 11, 12
         elif "|" in rm.get(12, ""):
             rid, did, ridx_s = rm[12].split("|", 2)
-            st_col, sv_col, ar_col, ak_col, p2s_col, p2c_col = 6, 7, 8, 9, 10, 11
+            st_col, sv_col, ar_col, ak_col, ft_col, p2s_col, p2c_col = 6, 7, 8, 9, -1, 10, 11
         elif "|" in rm.get(11, ""):
             rid, did, ridx_s = rm[11].split("|", 2)
-            st_col, sv_col, ar_col, ak_col, p2s_col, p2c_col = 5, 6, 7, 9, 10, 10
+            st_col, sv_col, ar_col, ak_col, ft_col, p2s_col, p2c_col = 5, 6, 7, 9, -1, 10, 10
         else:
             continue
         try:
@@ -1253,11 +1341,12 @@ def import_review_xlsx(project: str, xlsx_path: str) -> Dict:
         ag = ag_p or (area_raw if area_raw and not ha_p else "")
         ha = ha_p
         ak = rm.get(ak_col, "").strip()
+        ft = rm.get(ft_col, "").strip() if ft_col >= 0 else ""
         p2_scope = rm.get(p2s_col, "").strip()
         p2_clue = rm.get(p2c_col, "").strip()
 
         is_pending = (not status or "Pending" in status or "બાકી" in status) and not p2_scope.startswith("હા")
-        if is_pending and not any((sv, area_raw, ak, p2_clue)):
+        if is_pending and not any((sv, area_raw, ak, ft, p2_clue)):
             continue
 
         ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1279,7 +1368,7 @@ def import_review_xlsx(project: str, xlsx_path: str) -> Dict:
             "ts": ts, "review_id": rid, "doc_id": did, "row_idx": ridx,
             "status": status or "સુધારેલ (Corrected)", "proof_status": proof_lbl,
             "survey": sv, "area": area_raw,
-            "ag": ag, "ha": ha, "aakar": ak, "phase2_scope": p2_scope, "phase2_clue": p2_clue,
+            "ag": ag, "ha": ha, "aakar": ak, "free_text": ft, "phase2_scope": p2_scope, "phase2_clue": p2_clue,
         }
         feed["human_eye_reviews"] = [x for x in feed["human_eye_reviews"] if not (x.get("doc_id") == did and int(x.get("row_idx", -1)) == ridx)]
         feed["human_eye_reviews"].append(rec)
@@ -1356,6 +1445,10 @@ def import_review_xlsx(project: str, xlsx_path: str) -> Dict:
                     target["ha"] = ha
                 if ak:
                     target["aakar"] = ak
+                if ft:
+                    ft_tag = f"[FREE_TEXT: {ft}]"
+                    if ft_tag not in str(target.get("notes", "")):
+                        target["notes"] = (str(target.get("notes", "")) + " " + ft_tag).strip()
                 if p2_clue or p2_scope.startswith("હા") or is_talati_err:
                     note_bit = f"[EYE: {p2_clue or (status if is_talati_err else p2_scope)}]"
                     if note_bit not in str(target.get("notes", "")):
@@ -1431,7 +1524,17 @@ def main():
     pi.add_argument("xlsx")
     args = ap.parse_args()
     if args.cmd == "export":
-        print(json.dumps(export_review_xlsx(args.project, args.out or None), indent=2, ensure_ascii=False))
+        res = export_review_xlsx(args.project, args.out or None)
+        # Keep 'Step3_Clusters' visual tab synced automatically whenever step3_crops.db exists
+        loop_b_py = os.path.join(WS, "scripts", "loop_b_link_excel.py")
+        if os.path.exists(loop_b_py) and os.path.exists(os.path.join(WS, "step3_out", "step3_crops.db")):
+            try:
+                import subprocess
+                subprocess.run([sys.executable, loop_b_py], cwd=WS, check=False)
+                res["step3_clusters_synced"] = True
+            except Exception as _lb_e:
+                res["step3_clusters_synced"] = False
+        print(json.dumps(res, indent=2, ensure_ascii=False))
     elif args.cmd == "import":
         print(json.dumps(import_review_xlsx(args.project, args.xlsx), indent=2, ensure_ascii=False))
 

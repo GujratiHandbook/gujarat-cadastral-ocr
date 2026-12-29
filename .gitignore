@@ -49,3 +49,21 @@ reports/
 MEMORY_STATE.json
 spanner_cg_index.json
 *.bak*
+
+# Loop A / Step 2 / Step 3 personal & generated artifacts (never commit)
+CORPUS_MANIFEST.json
+HUMAN_REVIEW_CARD.jpg
+OPTICAL_ARCHIVE_INDEX.json
+PAGE_FIDELITY_V11.md
+colab_talati_round3_clean/
+kaggle_loop_a_ds/
+kaggle_loop_a_kernel/
+colab_loop_a_gold/train_images/
+colab_loop_a_gold/*.zip
+colab_loop_a_gold/*.jsonl
+colab_loop_a_gold/*.json
+learned_strokes/
+raw_corpus/
+step2_clean/
+step2_pilot_out/
+step3_out/

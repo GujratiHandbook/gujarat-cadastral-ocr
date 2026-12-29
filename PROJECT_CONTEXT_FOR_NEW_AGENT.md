@@ -166,3 +166,19 @@ Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalva
 - DONE: Built scripts/adaptive_model_router.py — routes tasks to most stable available model based on task type (code/debug/vision/analysis/planning), tracks health (success rate, latency, cooldown on 429/503/timeout), persists state in benchmarks/model_health.json.
 - STATE: VERIFIED (PDF created, router tested with demo output).
 - NEXT: Wait for user's next steps on core project (color-coded roadmap steps).
+
+## 2026-12-29 13:52 IST - Saved Reference Assets & Track B Live Proof
+- REFERENCE ASSET KEPT: `xirtus/Mapsynth` (Rust procedural PBR texture/weathering generator, MPL-2.0) — NOT for Step 2 OCR cleaning, but saved as an idea/asset for **Step 4** (synthetic paper-aging/stain/fade augmentation) and **Phase-2** (optional procedural rendering). Also noted: `solenn-tl/synthetic_maps_generator` and `swiss-territorial-data-lab/proj_vect_cadmap` for Phase-2 cadastral map reference.
+- TRACK B VERIFIED & CLEANED: Blank notebook `Untitled1.ipynb` → switched to T4 GPU → uploaded small (`talati_train_samples.jsonl`), big (`colab_talati_training_pack_clean.zip`), and `.py` payload → 60s PyTorch smoke test (`25,111 steps`, loss `1.6983 -> 0.0054`, `Tesla T4`). Deleted all test files, disconnected runtime, removed 12 local temp files.
+
+## 2026-12-29 14:50 IST - Smart Hybrid Loop A (Kaggle QUEUED) + Loop B (Excel Linked)
+- STEP 2 DONE: `scripts/step2_clean_corpus.py` cleaned all `48` color scans (`996,345` line px removed) + `97` Talati PNGs (`917,525` line px removed) into `step2_clean/` (`184.6s`, pure NumPy+PIL).
+- STEP 3 DONE: `scripts/step3_crops_gabor_db.py` + `scripts/algomatrix_v2.py` built `2,982` 3-tier crops (`639` row / `1,142` word / `1,201` glyph), `24/24` cosine k-means clusters, `72` clean exemplars in `step3_out/step3_crops.db` (`2.19 MB`, `24.6s`).
+- ROUND-3 BANNERS STRIPPED: `scripts/strip_round3_banners.py` stripped all `22/22` top `25px` dark-green answer banners (`0` remaining).
+- LOOP A PUSHED: `scripts/build_loop_a_gold_pack.py` built `77` clean gold records (`72` R3 + `5` R4 with images; `0` `[ALGO]` leaks, `261` ASCII digits normalized to Gujarati). Pushed private dataset `humanbeingind/talati-loop-a-gold-pack` + TRL 1.20-safe T4 kernel `humanbeingind/talati-loop-a-gold-t4` (no `xformers`, `/tmp/guj_char_ds`, LR `5e-5`, `3x` light aug) — status `QUEUED` (`failureMessage: null`).
+- LOOP B DONE: `scripts/loop_b_link_excel.py` backed up `INTELDOC_HUMAN_REVIEW.xlsx` (`6.49 MB`), added `'Step3_Clusters'` tab with all `24` visual clusters + **`17/17` mapped missing_bbox R4 rows** (all 3 original sheets untouched).
+- NEXT: Monitor `humanbeingind/talati-loop-a-gold-t4` → pull LoRA on COMPLETE → run `eval_lora_cer_benchmark.py` gate (87 gold digits).
+
+## 2026-12-29 15:54 IST - Permanent Rule Hook: Helium Primary + Mandatory Re-Audit
+- RULE SAVED in `.agents/rules/project-rules.md` §4: **Gemini Helium (master model)** is PRIMARY for all Vision & OCR. **Gemini 3.5 Flash / Flash-Lite** (`scripts/vision_ocr_worker.py`) is **FALLBACK ONLY** when Helium quota is exhausted/offline. Whenever Helium comes back online, it MUST re-audit & fix temporary Flash/Flash-Lite OCR outputs, pinpoint boxes, and downstream branches before trusting benchmark results.
+- EXCEL STATUS: `53/55` Tab 1 crops now tight pinpoint boxes (`review_media/pinpoint_boxes_r14_r31.json`, visually verified `R14/R18/R22/R24/R25/R26/R28`) + exact 14-column `Step3_Clusters` tab (`72` rows).

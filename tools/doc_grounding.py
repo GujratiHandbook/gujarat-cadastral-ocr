@@ -600,9 +600,14 @@ def locate_grounded_boxes_vision(full_img_path: str, targets: List[Dict], doc_ki
                             xm = max(30.0, xm - 280.0)
                         b1000 = [ym, xm, yx, xx]
                     px = bbox1000_to_px(b1000, img_w, img_h) if b1000 else None
+                    if px and is_cell:
+                        area_frac = ((px[2] - px[0]) * (px[3] - px[1])) / float(max(1, img_w * img_h))
+                        if area_frac > 0.12:
+                            px = None  # Never accept a giant section box (>12% page) as a cell/word box!
                     if px and is_cell and _os0 is not None:
                         px = _os0.snap_cell_bbox_to_columns(px, _grid, img_w, img_h, tight_word_mode=True)
-                    out[tid] = px if (px and ink_ratio_in_bbox(im, px) >= 0.002) else None
+                    min_ink = 0.006 if is_cell else 0.003
+                    out[tid] = px if (px and ink_ratio_in_bbox(im, px) >= min_ink) else None
                 fences = detect_tsv_fences(full_img_path)
                 row_only = {k: v for k, v in out.items() if t_scopes.get(k) != "cell"}
                 cell_only = {k: v for k, v in out.items() if t_scopes.get(k) == "cell"}
