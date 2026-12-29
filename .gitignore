@@ -67,6 +67,15 @@ colab_round5_gold/train_images/
 colab_round5_gold/*.zip
 colab_round5_gold/*.jsonl
 colab_round5_gold/*.json
+colab_round5_gold/kaggle_ds/
+colab_round5_gold/kaggle_kernel/
+colab_round5_gold/kaggle_output/
+eval_gate/images/
+eval_gate/images_full/
+eval_gate/*.zip
+eval_gate/*.jsonl
+eval_gate/kaggle_ds/
+eval_gate/kaggle_kernel/
 learned_strokes/
 raw_corpus/
 step2_clean/

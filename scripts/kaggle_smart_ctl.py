@@ -44,7 +44,7 @@ def get_clients():
     return api, client, client.kernels.kernels_api_client
 
 
-def build_artifacts(docker_pinning: str = "Original"):
+def build_artifacts(docker_pinning: str = "original"):
     """Build local dataset dir and Editor-compatible notebook with metadata.kaggle."""
     if DS_DIR.exists():
         shutil.rmtree(DS_DIR)
@@ -297,13 +297,13 @@ def main():
 
     sub.add_parser("doctor")
     pb = sub.add_parser("build")
-    pb.add_argument("--docker-pin", default="Original", choices=["Original", "Latest"])
+    pb.add_argument("--docker-pin", default="original", choices=["original", "latest"])
 
     pp = sub.add_parser("push")
     pp.add_argument("--kernel-only", action="store_true")
     pp.add_argument("--quick-save", action="store_true", help="Save version without running batch queue")
     pp.add_argument("--timeout", default="3600")
-    pp.add_argument("--docker-pin", default="Original", choices=["Original", "Latest"])
+    pp.add_argument("--docker-pin", default="original", choices=["original", "latest"])
 
     ps = sub.add_parser("status")
     ps.add_argument("--tail", type=int, default=2000)

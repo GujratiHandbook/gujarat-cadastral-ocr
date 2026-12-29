@@ -69,3 +69,7 @@ Run with `.venv\Scripts\python.exe`:
 | 🟢 4 | R3→R4 training | Blocked on green-banner strip (22 banners in R3 pack) |
 | 🔴 — | CER gate | Pending |
 | 🟡 — | Page #4 lock | Pending |
+
+## 10. Permanent Keyword Triggers (`Fanchart` / `Fanprint` & Reading Engine HTML)
+- **`"Fanchart"` / `"Fanprint"`:** ALWAYS means the **Datylon warm-editorial pure-SVG PC telemetry / CPU / GPU / RAM / Thermal / Fan-control dashboard** at `C:\Users\LAPTOP HUB\.gemini\antigravity\scratch\datylon_vector_charts\` (`collect_telemetry.py` → `build_fanprint_universe.py` → `charts\fanprint_universe.html`). Capture a fresh telemetry sample and add a new date tab; NEVER substitute a Mermaid OCR diagram.
+- **Gujarati Reading Engine HTML reference:** `C:\Users\LAPTOP HUB\.gemini\antigravity\brain\727e2977-439f-462a-ad11-da687cf3c238\reading_engine_tree_guj.html` (plus `datylon_pc_charts.html`, `datylon_airflow_blueprint.html`).

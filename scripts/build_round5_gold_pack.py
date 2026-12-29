@@ -117,10 +117,10 @@ def main():
             out_name = f"s3_{row_id}_{crop_id}.jpg"
             crop.save(OUT_IMG / out_name, quality=95)
 
-        # Normalize ASCII digits only for Gujarati-digit rows (preserve ENG words like 'IGiS')
+        # Normalize ASCII digits only for explicit Gujarati-digit rows (preserve printed headers like S14 '314' and ENG words like 'IGiS')
         is_eng_word = any(ch.isascii() and ch.isalpha() for ch in clean_txt)
-        is_eng_script = "eng" in (script or "").lower()
-        final_txt = clean_txt if (is_eng_word or is_eng_script) else clean_txt.translate(ASC_TO_GUJ)
+        is_guj_digit_row = ("ગુજરાતી અંક" in (unit_type or "")) or ("guj" in (unit_type or "").lower())
+        final_txt = clean_txt.translate(ASC_TO_GUJ) if (is_guj_digit_row and not is_eng_word) else clean_txt
 
         records.append({
             "image": f"train_images/{out_name}",

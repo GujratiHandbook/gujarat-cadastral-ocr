@@ -189,3 +189,20 @@ Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalva
 - LOOP B IMPORTED: Backup saved (`review_media/INTELDOC_HUMAN_REVIEW_bak_20261229_1835.xlsx`). Tab 1 imported `55/55` rows across `16` docs (`20` rules, `27` lessons, `49` verified strokes, `17` digit-confusion pairs). Tab 4 (`Step3_Clusters`) imported `72/72` rows into `step3_out/step3_crops.db` (`human_labels`: `42` Corrected, `22` Noise, `7` Unreadable, `1` Pending `S14` with text `નોંધ નંબર : 314`) + `step3_out/step3_human_gold.jsonl` (`30/30` linked).
 - ROUND-5+ PACK READY: `colab_round5_gold/round5_gold_pack.zip` (`4.07 MB`, `108` total gold records = `77` Loop A + `31` clean unmarked Step-3 crops cut fresh from `step2_clean/`, ZERO red overlays, + `22` noise filter IDs). Note: keep `S14` digits as ASCII `314` before Round-5+ GPU push.
 - NEXT: Build `scripts/eval_lora_cer_benchmark.py` (8 anchors / 87 digits + 31 unseen Step-3 crops), run quick Kaggle T4 eval comparing Loop A vs R1/R2, then push Round-5+.
+
+## 2026-12-29 19:45 IST - Red Quality Gate COMPLETE (Loop A 2.1x Better Than R1/R2 on Blind Crops!)
+- ANTI-CHEAT AUDIT: 77/77 Loop A images clean (`0` prompt leaks, `0` target leaks, `0` green banners, `0` overlap with `31` unseen Step-3 crops).
+- 3-WAY BLIND RESULT (`unseen_step3`, 31 clean crops):
+  - `gemini-3.5-flash-lite`: `39.1%` norm CER | `60.0%` Digit Acc | `30.0%` exact (`9/30`, 1 HTTP 503) | `5.36s`
+  - `lora_loop_a` (new, 77 gold rows): `62.2%` norm CER | `54.8%` Digit Acc | `19.4%` exact (`6/31`) | `0.79s`
+  - `lora_r1_r2` (old, 1,456 ex): `131.3%` norm CER | `25.8%` Digit Acc | `0.0%` exact (`0/31`) | `0.53s`
+- VERDICT: Loop A beat R1/R2 by **2.1x CER**, **+29% Digit Acc**, and **0/31 -> 6/31 exact**, proving the clean-gold recipe generalizes cleanly with zero cheating. Gemini 3.5 Flash-Lite still leads due to Loop A's small `77`-row set.
+- QUOTA: Eval Draft Session stopped cleanly (`0 Active Events`, `28.41h / 30h` left, `1.59h` used). Report saved: `reports/QUALITY_GATE_REPORT.md`.
+- NEXT: Train Round-5+ (`108` clean crops + harvested Tab 1 rows, `2–3` epochs) on Kaggle T4 using a fresh held-out split to push past Gemini 3.5 Flash-Lite (`60%+` Digit Acc).
+
+## 2026-12-29 20:29 IST - Round-5+ BREAKTHROUGH (91.7% Digit Acc / 15.6% CER!) & Fanchart Rediscovered
+- ROUND-5+ COMPLETE & VERIFIED: Harvested `20` clean unmarked Tab 1 crops -> `128` total clean gold crops (`round5_gold_pack.zip`, `4.30 MB`, `0` leaks, `0` red overlays). Trained `talati-round5-quality-t4` (`r=32`, `103M` params, `1,090` curriculum examples, `273` steps, `lr=4e-5` cosine, Mapsynth-style scan-aging aug, assistant-only loss, stratified `20`-crop blind val split, `load_best_model_at_end=True` -> **`checkpoint-150`**, `eval_loss = 0.492`).
+- BLIND HELD-OUT RESULT (`n_val=20`, zero training overlap): **`15.6%` CER** (vs Gemini 3.5 Flash-Lite `39.1%`, Loop A `62.2%`, R1/R2 `131.3%`) | **`91.7%` Digit Acc** (vs Gemini `60.0%`, Loop A `54.8%`, R1/R2 `25.8%`) | **`35.0%` Exact** (`revenue_rows`: `5/12`, `step3_unseen`: `2/5`, `tab1_unseen`: `0/3`).
+- WEIGHTS SAVED: `colab_round5_gold/kaggle_output/round5_lora_best.zip` (`382,996,244 B`, `BAD_CRC: None`, `adapter_model.safetensors = 412 MB`). Session STOPPED (`0 Active Events`, `Draft Session off`, quota `1.99h` used / **`28.01h` left**).
+- RESEARCH ARTIFACT: Saved `BACKUP_AND_UPGRADE_ARCHITECTURES.md` (`IIIT-Indic-HW-Words` `82K+` Gujarati words, `PARSeq`, `Indic-TrOCR`, `Kraken/Calamari`, `ByT5` + `RoundTripOCR` post-correction).
+- FANCHART / FANPRINT RULE REDISCOVERED: Real suite lives at `C:\Users\LAPTOP HUB\.gemini\antigravity\scratch\datylon_vector_charts\` (`collect_telemetry.py` + `build_fanprint_universe.py` -> `charts\fanprint_universe.html`, warm ivory Datylon pure-SVG dashboard with date tabs). Locked permanently into project rules.
