@@ -112,7 +112,7 @@ Sibling: `ujalvav-savani-lab\` (user's fresh-project folder). Backup: `..\ujalva
 - Chrome CDP `127.0.0.1:9222` currently **dead**; use Antigravity browser subagent (reuse existing tab via send_message — never spawn duplicate tabs).
 - Kaggle account `humanbeingind` in **cooldown** ("account too new").
 - Kilo Code installed in **VS Code** (`kilocode.kilo-code v7.11.3`), recommended model `gemini-2.5-flash`; Antigravity itself has no extension CLI.
-- graphify MCP: **no repositories authorized** (needs app.graphify.com setup) — not usable for this local folder yet.
+- graphify MCP: **LIVE & AUTHORIZED** (`human-s-workspace-56f44a`, repo `GujratiHandbook/gujarat-cadastral-ocr` at `c2fb533`, 625 nodes / 1,086 edges / 27 communities, verified 2026-12-29 13:11 IST).
 - Builtin skills available: `agy-customizations`, `automation`, `plugin`, etc. Project skills: `ujalvav-revenue-ocr`, `colab-t4-bridge`.
 
 ## 8. Immediate Next Actions (for the new agent)

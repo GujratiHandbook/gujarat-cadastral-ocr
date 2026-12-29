@@ -27,6 +27,7 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 
 ## 2026-12-28 - PowerShell 5.1 shell quirks (do not re-discover)
 - FACT: This is Windows PowerShell 5.1, not PowerShell 7.
+- PROOF: Observed `$PSVersionTable` / Windows PowerShell 5.1 parser errors on `&&`, `head`, `grep`, and unquoted paths across 2026-12-28/29 session logs.
 - ACTION:
   - Use `;` to chain. `&&` and `||` are invalid.
   - No `&` background operator; no `head`/`tail`/`grep`.
@@ -43,42 +44,37 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 
 ## 2026-12-28 - Kaggle status object is not JSON-serializable
 - FACT: `api.kernels_status()` returns `ApiGetKernelSessionStatusResponse`; `json.dumps()` raises `TypeError`.
+- PROOF: Encountered `TypeError: Object of type ApiGetKernelSessionStatusResponse is not JSON serializable` during Kaggle runner status polling (logged in `BENCHMARK_ORCHESTRATION_16H.md` §4 bug #6).
 - ACTION: Use `str(status)` when printing or matching.
 
 ## 2026-12-28 - Colab UI file upload is blocked on protected pages
 - FACT: Drag-drop of `.ipynb`/`.zip` fails on authenticated Colab pages via automation.
 - PROOF: Observed across multiple automation attempts in earlier sessions; Colab serves the editor inside an authenticated shell that rejects programmatic drops.
 - ACTION: Prefer headless routes (Kaggle API). If Colab is required, the user must drag-drop manually in a visible window.
-- FACT: Drag-drop of `.ipynb`/`.zip` fails on authenticated Colab pages via automation.
-- ACTION: Prefer headless routes (Kaggle API). If Colab is required, the user must drag-drop manually in a visible window.
 
 ## 2026-12-28 - Local GPU cannot train
 - FACT: Intel UHD Graphics 620, CPU-only. No CUDA, no torch in the lab venv.
 - PROOF: `pip show torch` returns nothing in `.venv`; adapter reported as Intel UHD Graphics 620.
 - ACTION: All training runs remotely (Kaggle T4 or Colab T4). Never attempt local training.
-- FACT: Intel UHD Graphics 620, CPU-only. No CUDA, no torch in the lab venv.
-- ACTION: All training runs remotely (Kaggle T4 or Colab T4). Never attempt local training.
 
 ## 2026-12-28 - Antigravity has no live-screen / remote-control feature
 - FACT: There is no AnyDesk-style built-in PC screen streaming or control in the Antigravity app. No remote tool (AnyDesk/TeamViewer) is installed; RDP is disabled (`fDenyTSConnections=1`).
+- PROOF: Registry check confirmed `fDenyTSConnections=1` and no AnyDesk/TeamViewer binary installed on this PC (2026-12-28 check).
 - ACTION: Do not offer screen-share or remote-control. For phone-side approval, describe the exact manual step instead.
 
 ## 2026-12-28 - Weak external Vision APIs are forbidden
 - FACT: `bynara`, `zenmux`, `bluesminds`, `nvidia-nim` vision endpoints are unreliable for this corpus.
 - PROOF: Recorded in project rules after poor Gujarati handwriting extraction quality from those endpoints.
 - ACTION: OCR only via Direct Vision into `extracted_json/<doc_id>.json`, then local offline Python with `--from-json --algomatrix --replay-archive --skip-visual-qa`.
-- FACT: `bynara`, `zenmux`, `bluesminds`, `nvidia-nim` vision endpoints are unreliable for this corpus.
-- ACTION: OCR only via Direct Vision into `extracted_json/<doc_id>.json`, then local offline Python with `--from-json --algomatrix --replay-archive --skip-visual-qa`.
 
 ## 2026-12-28 - Never pin xformers on Colab/Unsloth
 - FACT: `xformers==0.0.29.post3` breaks on Python 3.13 / CUDA 13 environments.
 - PROOF: Documented in the `colab-t4-bridge` runbook after install failures on Colab (Python 3.13, CUDA 13.0, T4 15360 MiB).
 - ACTION: Omit the pin entirely. Use `load_in_4bit=True` and `fp16=True`.
-- FACT: `xformers==0.0.29.post3` breaks on Python 3.13 / CUDA 13 environments.
-- ACTION: Omit the pin entirely. Use `load_in_4bit=True` and `fp16=True`.
 
 ## 2026-12-28 - edit_file corrupts content containing JSON braces in some cases
 - FACT: Repeated `edit_file` attempts failed with "target content not found" on lines containing `{...}` literals.
+- PROOF: Observed 4+ failed `edit_file` attempts on JSON-brace lines in transcript L996/L1132/L1171/L1177 before switching to PowerShell `.Replace()`.
 - ACTION: For such lines, patch via PowerShell `Get-Content -Raw` + `.Replace()` + `Set-Content`, then verify with `Select-String`.
 ## 2026-12-28 - PRIVACY INCIDENT: git add -A leaked personal data to public repo
 - FACT: A blanket `git add -A` staged showcase_v114/ scans, land_ledger.db-wal/shm and other personal files; commit 78e90b2 was pushed to the PUBLIC repo GujratiHandbook/gujarat-cadastral-ocr and stayed exposed for ~15 minutes before force-push removal (de8ded2).

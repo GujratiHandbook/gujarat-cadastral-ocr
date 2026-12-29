@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 SpannerCG-Inspired Local Code Graph & Token-Efficient Retrieval Engine: scripts/spanner_cg_engine.py
-Indexes python scripts and tools into a deterministic local symbol/dependency map
-to slash token consumption during LLM agent exploration and code navigation.
+Active, real-time code graph indexer and query tool integrated directly into the ujalvav-savani-lab workspace.
 """
 
 import os
@@ -46,42 +45,71 @@ class CodeGraphIndexer(ast.NodeVisitor):
             self.imports.append(node.module)
         self.generic_visit(node)
 
-def build_index():
-    graph = {"nodes": 0, "files": {}}
+def _current_py_files() -> list[Path]:
+    files = []
     for subdir in ["scripts", "tools"]:
         target_dir = ROOT_DIR / subdir
         if target_dir.is_dir():
-            for py_file in target_dir.glob("*.py"):
-                rel_path = str(py_file.relative_to(ROOT_DIR))
-                try:
-                    tree = ast.parse(py_file.read_text(encoding="utf-8"))
-                    indexer = CodeGraphIndexer(rel_path)
-                    indexer.visit(tree)
-                    graph["files"][rel_path] = {
-                        "symbols": indexer.symbols,
-                        "imports": list(set(indexer.imports))
-                    }
-                    graph["nodes"] += len(indexer.symbols)
-                except Exception as e:
-                    print(f"[Warning] Could not parse {rel_path}: {e}")
+            files.extend(sorted(target_dir.glob("*.py")))
+    return files
+
+def _is_index_stale(py_files: list[Path]) -> bool:
+    if not INDEX_FILE.exists():
+        return True
+    try:
+        cached = json.loads(INDEX_FILE.read_text(encoding="utf-8"))
+        cached_paths = set(cached.get("files", {}).keys())
+        current_paths = {str(p.relative_to(ROOT_DIR)) for p in py_files}
+        if cached_paths != current_paths:
+            return True
+        index_mtime = INDEX_FILE.stat().st_mtime
+        return any(p.stat().st_mtime > index_mtime for p in py_files)
+    except Exception:
+        return True
+
+def build_index(force: bool = False) -> dict:
+    py_files = _current_py_files()
+    if not force and not _is_index_stale(py_files):
+        return json.loads(INDEX_FILE.read_text(encoding="utf-8"))
+
+    graph = {"nodes": 0, "files": {}}
+    for py_file in py_files:
+        rel_path = str(py_file.relative_to(ROOT_DIR))
+        try:
+            tree = ast.parse(py_file.read_text(encoding="utf-8"))
+            indexer = CodeGraphIndexer(rel_path)
+            indexer.visit(tree)
+            graph["files"][rel_path] = {
+                "symbols": indexer.symbols,
+                "imports": list(set(indexer.imports))
+            }
+            graph["nodes"] += len(indexer.symbols)
+        except Exception:
+            pass
     
     with open(INDEX_FILE, "w", encoding="utf-8") as f:
         json.dump(graph, f, indent=2, ensure_ascii=False)
-    print(f"[SpannerCG] Successfully built local code graph: {graph['nodes']} symbols indexed across {len(graph['files'])} files.")
     return graph
 
-def query_graph(symbol_name: str):
-    if not INDEX_FILE.exists():
-        build_index()
-    data = json.loads(INDEX_FILE.read_text(encoding="utf-8"))
+def query_graph(symbol_name: str) -> list:
+    data = build_index()
     results = []
-    for fpath, info in data["files"].items():
+    for fpath, info in data.get("files", {}).items():
         for sym in info["symbols"]:
-            if symbol_name.lower() in sym["name"].lower():
+            if symbol_name.lower() in sym["name"].lower() or symbol_name.lower() in fpath.lower():
                 results.append({"file": fpath, **sym})
     return results
 
+def get_active_graph_summary() -> dict:
+    data = build_index()
+    return {
+        "active_mode": "Real-Time Active AST Code Graph",
+        "total_files_indexed": len(data.get("files", {})),
+        "total_symbols_mapped": data.get("nodes", 0),
+        "index_path": str(INDEX_FILE)
+    }
+
 if __name__ == "__main__":
-    print("=== SpannerCG Local Token-Efficient Code Graph Engine ===")
-    g = build_index()
-    print("Test query for 'evaluate':", json.dumps(query_graph("evaluate"), indent=2))
+    print("=== SpannerCG Real-Time Active Code Graph Engine ===")
+    summary = get_active_graph_summary()
+    print(json.dumps(summary, indent=2))

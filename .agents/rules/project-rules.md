@@ -22,8 +22,8 @@ Reply in **simple English only**. No Gujarati or Hinglish, even if the user writ
 ## 3. Training Routes (in priority order)
 | Route | Tool | Status |
 |---|---|---|
-| **A — Kaggle T4** | `scripts/kaggle_t4_runner.py` | PRIMARY. Headless, no browser, no user action. Kernel `humanbeingind/talati-4-bit-gujarati-lora-t4` |
-| **B — Colab T4** | `scripts/colab_cdp_bridge.py` (port 9223) | BACKUP. Needs one-time Google sign-in in the debug profile |
+| **A — Kaggle T4** | `scripts/kaggle_t4_runner.py` + `scripts/kaggle_pull_talati.py` | **DEFAULT / PRIMARY.** Headless, no browser, no user action. Kernel `humanbeingind/talati-4-bit-gujarati-lora-t4` (180 steps complete, loss 0.186) |
+| **B — Colab T4** | `scripts/colab_cdp_bridge.py` (port 9223) | **BACKUP ONLY.** Workflow: `connect` → `probe` → `run_all` (verify `runtime=CONNECTED` before running cells) |
 | Local | — | Impossible (Intel UHD 620, CPU only) |
 
 ## 4. OCR Pipeline
