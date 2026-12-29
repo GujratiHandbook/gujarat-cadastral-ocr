@@ -58,7 +58,7 @@ def prepare():
                 "source": [
                     "# Cell 1: GPU check + TRL 1.20-safe Unsloth install (NO xformers pin!)\n",
                     "!nvidia-smi\n",
-                    "!pip install -q --no-deps bitsandbytes accelerate peft trl triton cut_cross_entropy unsloth_zoo\n",
+                    "!pip install -q --no-deps bitsandbytes accelerate peft \"trl>=0.18.2,!=0.19.0,<=1.20.0\" triton cut_cross_entropy unsloth_zoo\n",
                     "!pip install -q sentencepiece protobuf \"datasets>=4.7.0\" \"torchao>=0.13.0\" huggingface_hub hf_transfer\n",
                     "!pip install -q --no-deps unsloth\n",
                 ],
@@ -85,6 +85,7 @@ def prepare():
         "enable_gpu": True,
         "enable_tpu": False,
         "enable_internet": True,
+        "machine_shape": "NvidiaTeslaT4",
         "dataset_sources": [DS_SLUG],
         "competition_sources": [],
         "kernel_sources": [],

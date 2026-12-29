@@ -164,3 +164,8 @@ Format: `## <date> - <topic>` → FACT / PROOF / ACTION.
 - FACT: Unsloth + TRL 1.20 + datasets>=4.7.0 + torchao>=0.13.0 all installed cleanly in 114s on T4, but In [2] raised FileNotFoundError because Kaggle auto-extracted loop_a_gold_pack.zip into an extra nested subfolder (`loop_a_gold_pack/loop_a_train_samples.jsonl`), which `Path("/kaggle/input").glob("*")` missed.
 - PROOF: dataset_list_files showed `loop_a_gold_pack/loop_a_train_samples.jsonl` + `loop_a_gold_pack/train_images/...`; kernel log showed In [2] line 47 FileNotFoundError. GPU quota used: 1732s / 108000s (~0.48h, 29.52h left).
 - ACTION: Always use `Path("/kaggle/input").rglob(...)` AND verify `(cand / "train_images").is_dir()`. Fixed in `colab_loop_a_gold/loop_a_train_kaggle.py` and re-pushed v2 (`--kernel-only`).
+
+## 2026-12-29 17:53 IST - Kaggle Loop A browser check caught trl 1.21.0 conflict + v2 phantom queue
+- FACT: Browser inspection of `talati-loop-a-gold-t4` confirmed (1) `unsloth-zoo 2026.12.14` conflicts with unpinned `trl 1.21.0` (`requires trl!=0.19.0,<=1.20.0,>=0.18.2`); (2) v2 sat `QUEUED` ~56m with `timeReserved: 0s`, no account/phone/Persona warning, `29h 31m` GPU quota left, and `0 Active Events` after manual cancel (`CANCEL_ACKNOWLEDGED`, exit 137).
+- PROOF: v1 log (`scriptVersionId=389910205`, 28.8s) printed `ERROR: pip's dependency resolver... unsloth-zoo 2026.12.14 requires trl!=0.19.0,<=1.20.0,>=0.18.2... but you have trl 1.21.0`; Kaggle quota API reported `timeReserved: 0s`, `timeUsed: 1732.289s / 108000s`.
+- ACTION: Pinned `"trl>=0.18.2,!=0.19.0,<=1.20.0"` and explicit `"machine_shape": "NvidiaTeslaT4"` in `scripts/kaggle_push_loop_a.py`, then pushed v3 (`--kernel-only`).

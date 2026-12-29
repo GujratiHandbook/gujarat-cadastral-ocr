@@ -62,6 +62,11 @@ colab_loop_a_gold/train_images/
 colab_loop_a_gold/*.zip
 colab_loop_a_gold/*.jsonl
 colab_loop_a_gold/*.json
+colab_loop_a_gold/kaggle_output/
+colab_round5_gold/train_images/
+colab_round5_gold/*.zip
+colab_round5_gold/*.jsonl
+colab_round5_gold/*.json
 learned_strokes/
 raw_corpus/
 step2_clean/
